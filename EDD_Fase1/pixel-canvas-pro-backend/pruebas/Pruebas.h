@@ -26,5 +26,6 @@ void probarMatrizDispersa(Contador &contador);
 void probarListaDeListas(Contador &contador);
 void probarArbolBST(Contador &contador);
 void probarArbolAVL(Contador &contador);
+void probarSistemaPixelCanvas(Contador &contador);
 
 #endif // PIXEL_CANVAS_PRO_PRUEBAS_H
