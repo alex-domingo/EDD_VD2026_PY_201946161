@@ -4,6 +4,7 @@
 #include <functional>
 #include <string>
 
+#include "estructuras/Recorrido.h"
 #include "modelos/Usuario.h"
 
 class ListaDeListas;
@@ -32,18 +33,6 @@ struct NodoUsuario {
 
     explicit NodoUsuario(Usuario usuario);
 };
-
-// Los tres recorridos en profundidad que pide el enunciado.
-enum class Recorrido {
-    Preorden,
-    Inorden,
-    Postorden
-};
-
-// "pre", "in" o "post" (sin importar mayúsculas), como vendrán en la ruta de la API.
-// Lanzamos std::invalid_argument si el texto no corresponde a ningún recorrido.
-Recorrido recorridoDesdeTexto(const std::string &texto);
-std::string recorridoATexto(Recorrido recorrido);
 
 // Resultado de la carga masiva: los contadores y el detalle en JSON para mostrarlo en la interfaz.
 struct ResultadoCarga {

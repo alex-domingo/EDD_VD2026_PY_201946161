@@ -22,6 +22,7 @@ int main() {
     probarMatrizDispersa(contador);
     probarListaDeListas(contador);
     probarArbolBST(contador);
+    probarArbolAVL(contador);
 
     std::cout << "\n===== Resultado: " << contador.correctas << " correctas, " << contador.fallidas
               << " fallidas =====\n";
