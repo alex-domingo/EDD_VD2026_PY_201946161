@@ -24,5 +24,6 @@ struct Contador {
 // Cada fase agrega aquí su función de pruebas y la llama desde main_pruebas.cpp.
 void probarMatrizDispersa(Contador &contador);
 void probarListaDeListas(Contador &contador);
+void probarArbolBST(Contador &contador);
 
 #endif // PIXEL_CANVAS_PRO_PRUEBAS_H

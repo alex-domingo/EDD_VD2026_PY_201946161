@@ -39,7 +39,7 @@ struct NodoObra {
     NodoObra &operator=(const NodoObra &) = delete;
 };
 
-// Nodo de la cabecera circular. Más adelante el usuario del BST apuntará a este nodo.
+// Nodo de la cabecera circular. El usuario del BST apunta a este nodo (Usuario::cartera).
 struct NodoArtista {
     int idArtista;
     std::string nombre;
@@ -53,6 +53,10 @@ struct NodoArtista {
     int cantidadObras = 0;
 
     NodoArtista(int idArtista, std::string nombre);
+
+    // Contamos las obras de este artista con un estado. El semáforo del BST la llama con Aceptado
+    // siguiendo el puntero del usuario, sin buscar al artista en la cabecera.
+    int contarObras(EstadoObra estado) const;
 };
 
 class ListaDeListas {

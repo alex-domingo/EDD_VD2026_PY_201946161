@@ -24,6 +24,16 @@ NodoArtista::NodoArtista(int idArtista, std::string nombre)
     : idArtista(idArtista), nombre(std::move(nombre)) {
 }
 
+int NodoArtista::contarObras(EstadoObra estado) const {
+    int cantidad = 0;
+    for (const NodoObra *nodo = primeraObra; nodo != nullptr; nodo = nodo->siguiente) {
+        if (nodo->obra->estado == estado) {
+            ++cantidad;
+        }
+    }
+    return cantidad;
+}
+
 // =============================================================================================
 // Construcción y destrucción
 // =============================================================================================
@@ -316,16 +326,7 @@ int ListaDeListas::cantidadObras() const {
 
 int ListaDeListas::contarObras(int idArtista, EstadoObra estado) const {
     const NodoArtista *artista = buscarArtista(idArtista);
-    if (artista == nullptr) {
-        return 0;
-    }
-    int cantidad = 0;
-    for (const NodoObra *nodo = artista->primeraObra; nodo != nullptr; nodo = nodo->siguiente) {
-        if (nodo->obra->estado == estado) {
-            ++cantidad;
-        }
-    }
-    return cantidad;
+    return artista == nullptr ? 0 : artista->contarObras(estado);
 }
 
 const NodoArtista *ListaDeListas::primerArtista() const {
