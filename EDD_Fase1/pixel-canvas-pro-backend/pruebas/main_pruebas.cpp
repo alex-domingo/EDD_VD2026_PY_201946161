@@ -1,4 +1,4 @@
-// Punto de entrada de las pruebas del backend. No levanta el servidor: solo ejercita las estructuras.
+// Punto de entrada de las pruebas del backend. No levanta el servidor: ejercita las estructuras y la lógica del sistema.
 
 #include <iostream>
 
@@ -23,6 +23,7 @@ int main() {
     probarListaDeListas(contador);
     probarArbolBST(contador);
     probarArbolAVL(contador);
+    probarSistemaPixelCanvas(contador);
 
     std::cout << "\n===== Resultado: " << contador.correctas << " correctas, " << contador.fallidas
               << " fallidas =====\n";

@@ -3,9 +3,15 @@
 
 #include <string>
 
+// Resultado de generar un reporte: dónde quedaron los archivos y el SVG listo para la API.
+struct ReporteGraphviz {
+    std::string rutaDot;
+    std::string rutaSvg;
+    // Contenido completo del .svg, para devolverlo al frontend sin que tenga que leer archivos.
+    std::string svg;
+};
+
 // Convertimos el código DOT que generan las estructuras en archivos .dot y .svg dentro de reportes/.
-// Por ahora es la versión mínima que necesitamos para probar la Matriz Dispersa; en la Fase 6 la
-// ampliamos para el resto de reportes.
 class GeneradorGraphviz {
 public:
     // Carpeta donde guardamos los reportes. CMake la fija en <backend>/reportes para que no dependa
@@ -22,7 +28,11 @@ public:
     // Lanzamos std::runtime_error con un mensaje claro si Graphviz no está instalado o falla.
     static std::string generarSvg(const std::string &codigoDot, const std::string &nombreBase);
 
-    // Leemos un archivo de texto completo (lo usaremos para devolver el SVG por la API).
+    // Igual que generarSvg, pero además leemos el SVG y devolvemos las dos rutas y su contenido.
+    // Es lo que usa SistemaPixelCanvas para los botones "Generar Gráfico".
+    static ReporteGraphviz generarReporte(const std::string &codigoDot, const std::string &nombreBase);
+
+    // Leemos un archivo de texto completo (lo usamos para devolver el SVG por la API).
     static std::string leerArchivo(const std::string &ruta);
 
     // Guardamos un texto cualquiera en reportes/<nombreArchivo> y devolvemos la ruta.

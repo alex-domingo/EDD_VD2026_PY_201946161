@@ -66,6 +66,15 @@ std::string GeneradorGraphviz::generarSvg(const std::string &codigoDot, const st
     return rutaSvg;
 }
 
+ReporteGraphviz GeneradorGraphviz::generarReporte(const std::string &codigoDot, const std::string &nombreBase) {
+    ReporteGraphviz reporte;
+    // generarSvg ya guarda el .dot en reportes/<nombreBase>.dot antes de llamar a Graphviz.
+    reporte.rutaSvg = generarSvg(codigoDot, nombreBase);
+    reporte.rutaDot = (carpetaReportes() / (nombreBase + ".dot")).string();
+    reporte.svg = leerArchivo(reporte.rutaSvg);
+    return reporte;
+}
+
 std::string GeneradorGraphviz::leerArchivo(const std::string &ruta) {
     std::ifstream archivo(std::filesystem::path(ruta), std::ios::binary);
     if (!archivo) {
