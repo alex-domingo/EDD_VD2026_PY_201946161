@@ -1,0 +1,75 @@
+# Creamos este .gitignore padre para todo el repositorio EDD_VD2026_PY_201946161.
+# Cada subproyecto puede tener su propio .gitignore (Angular ya trae uno).
+
+# ---------------------------------------------------------------
+# Backend C++ (CLion + CMake + MinGW)
+# ---------------------------------------------------------------
+# Carpetas de compilación que genera CLion (Debug, Release, etc.)
+cmake-build-*/
+build/
+out/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+compile_commands.json
+CTestTestfile.cmake
+Testing/
+_deps/
+
+# Binarios y objetos compilados
+*.exe
+*.o
+*.obj
+*.a
+*.lib
+*.dll
+*.so
+*.dylib
+*.pdb
+*.ilk
+
+# Reportes que generamos en tiempo de ejecución con Graphviz
+EDD_Fase1/pixel-canvas-pro-backend/reportes/
+
+# ---------------------------------------------------------------
+# Frontend Angular (Node + Angular CLI)
+# ---------------------------------------------------------------
+node_modules/
+dist/
+.angular/
+out-tsc/
+coverage/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# ---------------------------------------------------------------
+# IDEs y editores
+# ---------------------------------------------------------------
+# JetBrains (CLion): ignoramos la carpeta completa porque guarda rutas locales
+.idea/
+*.iml
+
+# VS Code: conservamos solo la configuración compartida del proyecto
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+.history/
+
+# ---------------------------------------------------------------
+# Sistema operativo
+# ---------------------------------------------------------------
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+.DS_Store
+
+# ---------------------------------------------------------------
+# Variables de entorno y archivos locales
+# ---------------------------------------------------------------
+.env
+.env.*
+*.local
+*.log

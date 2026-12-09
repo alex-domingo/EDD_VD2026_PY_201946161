@@ -1,0 +1,16 @@
+# Normalizamos los finales de línea: el repositorio guarda LF y Git
+# convierte según el sistema de cada quien al hacer checkout.
+* text=auto
+
+# Archivos de Windows que deben conservar CRLF
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Archivos binarios
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.exe binary
