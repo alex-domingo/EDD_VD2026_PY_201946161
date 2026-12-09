@@ -10,31 +10,14 @@
 #include "estructuras/ListaDeListas.h"
 
 // =============================================================================================
-// Nodo y recorridos
+// Nodo
 // =============================================================================================
+
+// recorridoDesdeTexto y recorridoATexto pasaron a Recorrido.cpp en la Fase 5, porque el AVL
+// también las usa.
 
 NodoUsuario::NodoUsuario(Usuario usuario)
     : usuario(std::move(usuario)) {
-}
-
-Recorrido recorridoDesdeTexto(const std::string &texto) {
-    std::string minusculas;
-    for (char c : texto) {
-        minusculas += static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
-    }
-    if (minusculas == "pre" || minusculas == "preorden") return Recorrido::Preorden;
-    if (minusculas == "in" || minusculas == "inorden") return Recorrido::Inorden;
-    if (minusculas == "post" || minusculas == "postorden") return Recorrido::Postorden;
-    throw std::invalid_argument("El recorrido \"" + texto + "\" no existe; use pre, in o post");
-}
-
-std::string recorridoATexto(Recorrido recorrido) {
-    switch (recorrido) {
-        case Recorrido::Preorden: return "Preorden";
-        case Recorrido::Inorden: return "Inorden";
-        case Recorrido::Postorden: return "Postorden";
-    }
-    return "Inorden";
 }
 
 // Funciones recursivas que trabajan sobre un subárbol. Las dejamos fuera de la clase porque
