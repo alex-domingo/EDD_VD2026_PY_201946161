@@ -1,0 +1,28 @@
+// Punto de entrada de las pruebas del backend. No levanta el servidor: solo ejercita las estructuras.
+
+#include <iostream>
+
+#include "Pruebas.h"
+#include "graphviz/GeneradorGraphviz.h"
+
+#ifdef _WIN32
+#include <windows.h>
+#endif
+
+int main() {
+#ifdef _WIN32
+    // Mostramos UTF-8 en la consola de Windows para que se vean bien las tildes.
+    SetConsoleOutputCP(CP_UTF8);
+#endif
+
+    std::cout << "PixelCanvas Pro: pruebas del backend\n";
+    std::cout << "Los reportes se guardan en " << GeneradorGraphviz::directorioReportes() << "\n";
+
+    Contador contador;
+    probarMatrizDispersa(contador);
+
+    std::cout << "\n===== Resultado: " << contador.correctas << " correctas, " << contador.fallidas
+              << " fallidas =====\n";
+    // Devolvemos 1 si algo falló, así CLion marca la ejecución con error.
+    return contador.fallidas == 0 ? 0 : 1;
+}

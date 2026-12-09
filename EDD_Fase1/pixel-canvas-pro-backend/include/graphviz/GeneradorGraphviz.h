@@ -1,0 +1,32 @@
+#ifndef PIXEL_CANVAS_PRO_GENERADOR_GRAPHVIZ_H
+#define PIXEL_CANVAS_PRO_GENERADOR_GRAPHVIZ_H
+
+#include <string>
+
+// Convertimos el código DOT que generan las estructuras en archivos .dot y .svg dentro de reportes/.
+// Por ahora es la versión mínima que necesitamos para probar la Matriz Dispersa; en la Fase 6 la
+// ampliamos para el resto de reportes.
+class GeneradorGraphviz {
+public:
+    // Carpeta donde guardamos los reportes. CMake la fija en <backend>/reportes para que no dependa
+    // de la carpeta desde la que CLion ejecute el programa.
+    static std::string directorioReportes();
+
+    // Revisamos si el comando "dot" de Graphviz responde (está instalado y en el PATH).
+    static bool graphvizDisponible();
+
+    // Guardamos el DOT en reportes/<nombreBase>.dot y devolvemos la ruta del archivo.
+    static std::string guardarDot(const std::string &codigoDot, const std::string &nombreBase);
+
+    // Guardamos el DOT, ejecutamos "dot -Tsvg" y devolvemos la ruta del .svg generado.
+    // Lanzamos std::runtime_error con un mensaje claro si Graphviz no está instalado o falla.
+    static std::string generarSvg(const std::string &codigoDot, const std::string &nombreBase);
+
+    // Leemos un archivo de texto completo (lo usaremos para devolver el SVG por la API).
+    static std::string leerArchivo(const std::string &ruta);
+
+    // Guardamos un texto cualquiera en reportes/<nombreArchivo> y devolvemos la ruta.
+    static std::string guardarTexto(const std::string &contenido, const std::string &nombreArchivo);
+};
+
+#endif // PIXEL_CANVAS_PRO_GENERADOR_GRAPHVIZ_H
