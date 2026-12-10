@@ -289,6 +289,10 @@ int ServidorApi::obtenerPuerto() const {
     return puerto;
 }
 
+SistemaPixelCanvas &ServidorApi::sistemaParaPrecarga() {
+    return sistema;
+}
+
 // =============================================================================================
 // Envoltorios de las rutas
 // =============================================================================================

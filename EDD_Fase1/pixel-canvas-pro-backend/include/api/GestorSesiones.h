@@ -4,6 +4,8 @@
 #include <random>
 #include <string>
 
+#include "estructuras/ContadorInstancias.h"
+
 // ---------------------------------------------------------------------------------------------
 // Sesiones abiertas de la API.
 //
@@ -17,7 +19,7 @@
 // Usamos una lista simplemente enlazada propia, igual que en el resto de estructuras.
 // Las sesiones viven solo en memoria: al reiniciar el servidor hay que volver a iniciar sesión.
 // ---------------------------------------------------------------------------------------------
-struct NodoSesion {
+struct NodoSesion : ContadorInstancias<NodoSesion> {
     std::string token;
     int idUsuario;
     NodoSesion *siguiente = nullptr;

@@ -4,6 +4,7 @@
 #include <functional>
 #include <string>
 
+#include "estructuras/ContadorInstancias.h"
 #include "estructuras/Recorrido.h"
 #include "modelos/Obra.h"
 
@@ -31,7 +32,7 @@
 // Igual que en las otras estructuras, solo usamos punteros propios.
 // ---------------------------------------------------------------------------------------------
 
-struct NodoAVL {
+struct NodoAVL : ContadorInstancias<NodoAVL> {
     // Id de la obra (el mismo de la Lista de Listas); es la clave del árbol.
     int idObra;
     std::string nombre;
