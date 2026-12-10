@@ -461,3 +461,43 @@ a {
 .progreso i.lleno {
   background: var(--negro);
 }
+
+/* ---- Fichas de filtro con contador (galería del artista y obras del administrador) ---- */
+.filtros {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: var(--espacio-3);
+}
+
+/* Cada filtro es una ficha de color con su contador; la elegida se hunde. */
+.filtro {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--espacio-1);
+  padding: var(--espacio-3);
+  border: var(--borde);
+  background: var(--blanco);
+  box-shadow: var(--sombra-chica);
+  font-family: var(--fuente-titulo);
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.filtro[data-color='morado'] { background: var(--morado); }
+.filtro[data-color='amarillo'] { background: var(--amarillo); }
+.filtro[data-color='verde'] { background: var(--verde); }
+.filtro[data-color='azul'] { background: var(--azul); }
+.filtro[data-color='rojo'] { background: var(--rojo); color: var(--blanco); }
+.filtro.elegido { transform: translate(3px, 3px); box-shadow: none; outline: 3px dashed var(--negro); outline-offset: 3px; }
+.filtro-numero { font-size: 2rem; line-height: 1; }
+.filtro-texto { font-size: 0.8rem; }
+
+
+/* Código de obra (ART-001) como etiqueta negra. */
+.codigo {
+  padding: 0.1rem 0.4rem;
+  background: var(--negro);
+  color: var(--amarillo);
+  font-size: 0.8rem;
+}

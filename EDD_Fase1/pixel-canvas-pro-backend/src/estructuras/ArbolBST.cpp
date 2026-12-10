@@ -266,11 +266,14 @@ namespace {
             {"rol", rolAClave(usuario.rol)},
             {"rolTexto", rolATexto(usuario.rol)},
             {"obrasAprobadas", nullptr},
+            {"totalObras", nullptr},
             {"semaforo", semaforoAClave(semaforo)},
             {"semaforoTexto", semaforoATexto(semaforo)},
         };
+        // Mismos campos que SistemaPixelCanvas::usuarioJson; el administrador no tiene cartera (null).
         if (aprobadas >= 0) {
             resultado["obrasAprobadas"] = aprobadas;
+            resultado["totalObras"] = usuario.cartera != nullptr ? usuario.cartera->cantidadObras : 0;
         }
         return resultado;
     }

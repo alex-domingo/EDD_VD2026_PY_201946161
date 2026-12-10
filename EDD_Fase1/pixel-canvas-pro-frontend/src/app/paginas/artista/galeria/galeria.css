@@ -7,35 +7,6 @@
   margin-bottom: var(--espacio-4);
 }
 
-.filtros {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
-  gap: var(--espacio-3);
-}
-
-/* Cada filtro es una ficha de color con su contador; la elegida se hunde. */
-.filtro {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--espacio-1);
-  padding: var(--espacio-3);
-  border: var(--borde);
-  background: var(--blanco);
-  box-shadow: var(--sombra-chica);
-  font-family: var(--fuente-titulo);
-  text-transform: uppercase;
-  cursor: pointer;
-}
-
-.filtro[data-color='morado'] { background: var(--morado); }
-.filtro[data-color='amarillo'] { background: var(--amarillo); }
-.filtro[data-color='verde'] { background: var(--verde); }
-.filtro[data-color='rojo'] { background: var(--rojo); color: var(--blanco); }
-.filtro.elegido { transform: translate(3px, 3px); box-shadow: none; outline: 3px dashed var(--negro); outline-offset: 3px; }
-.filtro-numero { font-size: 2rem; line-height: 1; }
-.filtro-texto { font-size: 0.8rem; }
-
 .semaforo { display: flex; flex-direction: column; gap: var(--espacio-2); padding: var(--espacio-3); }
 .semaforo-cabecera { display: flex; align-items: center; justify-content: space-between; }
 .etiqueta { font-size: 0.8rem; text-transform: uppercase; }
@@ -85,7 +56,6 @@
 .obra-vista:hover { background: #fff8d6; }
 
 .obra-fila { display: flex; align-items: center; justify-content: space-between; gap: var(--espacio-2); }
-.codigo { padding: 0.1rem 0.4rem; background: var(--negro); color: var(--amarillo); font-size: 0.8rem; }
 .obra-nombre { margin: var(--espacio-2) 0 var(--espacio-1); font-size: 1.15rem; overflow-wrap: anywhere; }
 .obra-meta { margin: 0; color: var(--color-tenue); font-size: 0.75rem; }
 .obra-acciones { display: flex; flex-wrap: wrap; gap: var(--espacio-2); margin-top: auto; }

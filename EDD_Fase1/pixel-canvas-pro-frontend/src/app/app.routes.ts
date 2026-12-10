@@ -7,9 +7,6 @@ import { AuthService } from './core/servicios/auth.service';
 import { LayoutPanel } from './layout/layout-panel/layout-panel';
 
 // Cargamos cada pantalla bajo demanda (loadComponent) para que el login cargue rápido.
-const pendiente = () =>
-  import('./compartido/pagina-pendiente/pagina-pendiente').then((m) => m.PaginaPendiente);
-
 export const routes: Routes = [
   // "/" lleva al panel del rol que tiene la sesión, o al login si no hay sesión.
   { path: '', pathMatch: 'full', redirectTo: () => inject(AuthService).rutaInicio() },
@@ -53,7 +50,7 @@ export const routes: Routes = [
     ],
   },
 
-  // Panel del administrador (4.5.3). Los cuatro módulos se completan en la Fase 10.
+  // Panel del administrador (4.5.3): resumen, gestión de obras y de usuarios, reportes y recorridos.
   {
     path: 'admin',
     component: LayoutPanel,
@@ -68,42 +65,22 @@ export const routes: Routes = [
       {
         path: 'obras',
         title: 'Gestión de obras · PixelCanvas Pro',
-        loadComponent: pendiente,
-        data: {
-          titulo: 'Gestión de obras',
-          fase: 10,
-          descripcion: 'Obras en revisión con los botones Aceptar y Rechazar; cada evaluación entra al AVL.',
-        },
+        loadComponent: () => import('./paginas/admin/obras/gestion-obras').then((m) => m.GestionObras),
       },
       {
         path: 'usuarios',
         title: 'Gestión de usuarios · PixelCanvas Pro',
-        loadComponent: pendiente,
-        data: {
-          titulo: 'Gestión de usuarios',
-          fase: 10,
-          descripcion: 'Buscar, registrar manualmente, carga masiva desde JSON y eliminar usuarios del BST.',
-        },
+        loadComponent: () => import('./paginas/admin/usuarios/gestion-usuarios').then((m) => m.GestionUsuarios),
       },
       {
         path: 'reportes',
         title: 'Reportes · PixelCanvas Pro',
-        loadComponent: pendiente,
-        data: {
-          titulo: 'Reportes',
-          fase: 10,
-          descripcion: 'Inventario de Arte, Árbol de Artistas y Bitácora de Arte generados con Graphviz.',
-        },
+        loadComponent: () => import('./paginas/admin/reportes/reportes').then((m) => m.Reportes),
       },
       {
         path: 'recorridos',
         title: 'Recorridos · PixelCanvas Pro',
-        loadComponent: pendiente,
-        data: {
-          titulo: 'Recorridos',
-          fase: 10,
-          descripcion: 'Preorden, inorden y postorden del BST de usuarios y del AVL de la bitácora.',
-        },
+        loadComponent: () => import('./paginas/admin/recorridos/recorridos').then((m) => m.Recorridos),
       },
     ],
   },
