@@ -5,8 +5,8 @@ import { SolicitudReporte, mensajeDeError } from '../../core/modelos';
 import { ReportesService } from '../../core/servicios/reportes.service';
 import { descargarArchivo } from '../utilidades/descargas';
 
-// Muestra un reporte Graphviz que genera el backend. Lo reutilizan la galería (lienzo de una obra)
-// y el panel del administrador (BST, AVL y Lista de Listas).
+// Mostramos un reporte Graphviz que genera el backend. Lo reutilizamos en la galería (lienzo de una obra)
+// y en el panel del administrador (BST, AVL y Lista de Listas).
 // Dibujamos el SVG dentro de un <img> con una URL blob: así ningún texto del SVG se ejecuta como
 // código, y podemos acercar, alejar, descargar o abrirlo en otra pestaña.
 @Component({

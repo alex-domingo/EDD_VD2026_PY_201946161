@@ -50,7 +50,7 @@ const REPORTES: OpcionReporte[] = [
 ];
 
 // Reportes (4.5.3): el backend genera el .dot, llama a Graphviz y nos devuelve el SVG.
-// Se puede entrar directo a uno con ?ver=avl (lo usa el botón de la gestión de obras).
+// Permitimos entrar directo a uno con ?ver=avl (lo usa el botón de la gestión de obras).
 @Component({
   selector: 'app-reportes',
   imports: [FormsModule, VisorSvg],

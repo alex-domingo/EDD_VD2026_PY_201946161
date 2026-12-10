@@ -13,7 +13,7 @@ export interface OpcionesConfirmacion {
   mensaje: string;
   aceptar?: string;
   cancelar?: string;
-  // Pinta el botón de aceptar en rojo (eliminar, descartar cambios...).
+  // Pintamos el botón de aceptar en rojo (eliminar, descartar cambios...).
   peligro?: boolean;
 }
 
