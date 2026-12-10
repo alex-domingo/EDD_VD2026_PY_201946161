@@ -2,6 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
 import { InsigniaSemaforo } from '../../compartido/insignias/insignia-semaforo';
+import { Notificaciones } from '../../compartido/notificaciones/notificaciones';
 import { AuthService } from '../../core/servicios/auth.service';
 import { ReportesService } from '../../core/servicios/reportes.service';
 import { MENU_ADMIN, MENU_ARTISTA } from '../menus';
@@ -10,7 +11,7 @@ import { MENU_ADMIN, MENU_ARTISTA } from '../menus';
 // y el contenido de cada pantalla en el <router-outlet>.
 @Component({
   selector: 'app-layout-panel',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, InsigniaSemaforo],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, InsigniaSemaforo, Notificaciones],
   templateUrl: './layout-panel.html',
   styleUrl: './layout-panel.css',
 })

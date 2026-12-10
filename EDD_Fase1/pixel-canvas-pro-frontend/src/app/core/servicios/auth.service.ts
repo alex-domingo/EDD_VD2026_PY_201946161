@@ -80,6 +80,14 @@ export class AuthService {
     return firstValueFrom(verificacion);
   }
 
+  // Volvemos a pedir el usuario al backend: el semáforo cambia cuando el administrador evalúa obras.
+  refrescarUsuario(): Observable<Usuario> {
+    return this.http.get<{ usuario: Usuario }>(`${URL_API}/auth/sesion`).pipe(
+      map(({ usuario }) => usuario),
+      tap((usuario) => this.actualizarUsuario(usuario)),
+    );
+  }
+
   // Refrescamos los datos del usuario (por ejemplo, el semáforo o el nombre tras editar la cuenta).
   actualizarUsuario(usuario: Usuario): void {
     this.usuarioActual.set(usuario);

@@ -2,6 +2,7 @@ import { inject } from '@angular/core';
 import { Routes } from '@angular/router';
 
 import { adminGuard, artistaGuard, invitadoGuard } from './core/guards/auth.guards';
+import { cambiosGuard } from './core/guards/cambios.guard';
 import { AuthService } from './core/servicios/auth.service';
 import { LayoutPanel } from './layout/layout-panel/layout-panel';
 
@@ -20,7 +21,7 @@ export const routes: Routes = [
     loadComponent: () => import('./paginas/login/login').then((m) => m.Login),
   },
 
-  // Panel del artista (4.5.2). Las pantallas se completan en la Fase 9.
+  // Panel del artista (4.5.2): galería, nueva obra, editor de lienzo y cuenta.
   {
     path: 'artista',
     component: LayoutPanel,
@@ -30,34 +31,24 @@ export const routes: Routes = [
       {
         path: 'galeria',
         title: 'Mi galería · PixelCanvas Pro',
-        loadComponent: pendiente,
-        data: {
-          titulo: 'Mi galería',
-          fase: 9,
-          descripcion: 'Tarjetas con cada obra, su estado y el botón "Generar Gráfico" de su lienzo.',
-        },
+        loadComponent: () => import('./paginas/artista/galeria/galeria').then((m) => m.Galeria),
       },
       {
         path: 'nueva-obra',
         title: 'Nueva obra · PixelCanvas Pro',
-        loadComponent: pendiente,
-        data: { titulo: 'Nueva obra', fase: 9, descripcion: 'Nombre de la obra e importación opcional del lienzo JSON.' },
+        loadComponent: () => import('./paginas/artista/nueva-obra/nueva-obra').then((m) => m.NuevaObra),
       },
       {
         path: 'obras/:id',
         title: 'Editor de lienzo · PixelCanvas Pro',
-        loadComponent: pendiente,
-        data: {
-          titulo: 'Editor de lienzo',
-          fase: 9,
-          descripcion: 'Cuadrícula para pintar y borrar píxeles, guardar, exportar y enviar a revisión.',
-        },
+        loadComponent: () => import('./paginas/artista/editor/editor').then((m) => m.Editor),
+        // Si el lienzo tiene cambios sin guardar, preguntamos antes de salir.
+        canDeactivate: [cambiosGuard],
       },
       {
         path: 'cuenta',
         title: 'Mi cuenta · PixelCanvas Pro',
-        loadComponent: pendiente,
-        data: { titulo: 'Mi cuenta', fase: 9, descripcion: 'Actualizar nombre, correo y contraseña.' },
+        loadComponent: () => import('./paginas/artista/cuenta/cuenta').then((m) => m.Cuenta),
       },
     ],
   },

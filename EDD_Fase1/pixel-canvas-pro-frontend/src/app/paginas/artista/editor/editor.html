@@ -1,0 +1,189 @@
+@if (error(); as mensaje) {
+  <header class="encabezado-pagina"><h1>Editor de lienzo</h1></header>
+  <section class="tarjeta tarjeta-color fondo-rojo estado-vacio">
+    <p>{{ mensaje }}</p>
+    <a class="boton" routerLink="/artista/galeria">← Volver a mi galería</a>
+  </section>
+} @else if (obra(); as obra) {
+  <header class="encabezado-pagina">
+    <div class="titulo-obra">
+      <a class="volver pixel" routerLink="/artista/galeria">← Mi galería</a>
+      <h1>{{ obra.nombre }}</h1>
+      <div class="etiquetas">
+        <span class="codigo pixel">{{ obra.codigo }}</span>
+        <app-insignia-estado [estado]="obra.estado" />
+        @if (sinGuardar()) {
+          <span class="insignia pendiente">● Sin guardar</span>
+        } @else if (editable()) {
+          <span class="insignia guardado">✓ Guardado</span>
+        }
+      </div>
+    </div>
+    <div class="acciones">
+      @if (editable()) {
+        <button type="button" class="boton boton-primario" (click)="guardar()"
+                [disabled]="!sinGuardar() || ocupado() !== null" title="Guardar (Ctrl+S)">
+          {{ ocupado() === 'guardar' ? 'Guardando…' : '▣ Guardar' }}
+        </button>
+      }
+      <button type="button" class="boton" (click)="exportar()" [disabled]="ocupado() !== null">⇩ Exportar JSON</button>
+      @if (editable()) {
+        <button type="button" class="boton fondo-verde" (click)="enviar()"
+                [disabled]="cantidadPixeles() === 0 || ocupado() !== null"
+                [title]="cantidadPixeles() === 0 ? 'Pinta al menos un píxel antes de enviarla' : 'Enviar a revisión'">
+          ➤ Enviar a revisión
+        </button>
+        <button type="button" class="boton boton-peligro" (click)="eliminar()" [disabled]="ocupado() !== null"
+                title="Eliminar borrador">✕</button>
+      }
+    </div>
+  </header>
+
+  @if (!editable()) {
+    <p class="alerta alerta-info">
+      Esta obra está <strong>{{ obra.estadoTexto }}</strong>: la abrimos en modo de solo lectura.
+      Solo los borradores se pueden editar.
+    </p>
+  }
+
+  <div class="mesa" [class.solo-lectura]="!editable()">
+    @if (editable()) {
+      <aside class="tarjeta barra" aria-label="Herramientas">
+        <span class="barra-titulo pixel">Herram.</span>
+        @for (h of herramientas; track h.id) {
+          <button type="button" class="herramienta" [class.elegido]="herramienta() === h.id"
+                  [attr.aria-pressed]="herramienta() === h.id" (click)="elegirHerramienta(h.id)"
+                  [title]="h.texto + ' (' + h.tecla + ')'">
+            <span class="herramienta-icono" aria-hidden="true">{{ h.icono }}</span>
+            <span class="herramienta-texto">{{ h.texto }}</span>
+          </button>
+        }
+        <hr />
+        <button type="button" class="herramienta" (click)="deshacer()" [disabled]="!puedeDeshacer()" title="Deshacer (Ctrl+Z)">
+          <span class="herramienta-icono" aria-hidden="true">↶</span><span class="herramienta-texto">Deshacer</span>
+        </button>
+        <button type="button" class="herramienta" (click)="rehacer()" [disabled]="!puedeRehacer()" title="Rehacer (Ctrl+Y)">
+          <span class="herramienta-icono" aria-hidden="true">↷</span><span class="herramienta-texto">Rehacer</span>
+        </button>
+        <button type="button" class="herramienta" (click)="limpiar()" [disabled]="cantidadPixeles() === 0" title="Borrar todo">
+          <span class="herramienta-icono" aria-hidden="true">⌧</span><span class="herramienta-texto">Limpiar</span>
+        </button>
+      </aside>
+    }
+
+    <section class="area">
+      <div class="area-barra">
+        <div class="zoom" role="group" aria-label="Zoom">
+          <button type="button" class="boton boton-chico" (click)="cambiarZoom(-2)" title="Alejar (-)">−</button>
+          <span class="pixel zoom-valor">{{ zoom() }} px</span>
+          <button type="button" class="boton boton-chico" (click)="cambiarZoom(2)" title="Acercar (+)">+</button>
+        </div>
+        <label class="interruptor">
+          <input type="checkbox" [ngModel]="cuadricula()" (ngModelChange)="cuadricula.set($event)" />
+          <span class="pixel">Cuadrícula</span>
+        </label>
+      </div>
+
+      <div class="area-lienzo">
+        <app-cuadricula-lienzo [mapa]="mapa" [version]="version()" [alto]="alto()" [ancho]="ancho()"
+                               [tamano]="zoom()" [mostrarCuadricula]="cuadricula()" [soloLectura]="!editable()"
+                               [cursor]="cursor()" (trazoInicio)="alIniciarTrazo($event)"
+                               (trazoMover)="alMoverTrazo($event)" (trazoFin)="alTerminarTrazo()"
+                               (posicion)="posicion.set($event)" />
+      </div>
+
+      <footer class="estado pixel">
+        <span>
+          @if (posicion(); as celda) {
+            Fila {{ celda.fila }} · Col {{ celda.columna }}
+            @if (colorEnPosicion(); as c) {
+              · <i class="muestra" [style.background]="c"></i>{{ c }}
+            } @else {
+              · vacía
+            }
+          } @else {
+            Pasa el cursor por el lienzo
+          }
+        </span>
+        <span>{{ alto() }}×{{ ancho() }} · {{ cantidadPixeles() }} px pintados</span>
+      </footer>
+    </section>
+
+    @if (editable()) {
+      <aside class="tarjeta panel" aria-label="Color">
+        <div class="color-actual">
+          <label class="selector" [style.background]="color()" title="Elegir cualquier color">
+            <input type="color" [value]="color().toLowerCase()" (input)="elegirColor($any($event.target).value)" />
+          </label>
+          <label class="campo hex">
+            <span>Hex</span>
+            <input type="text" maxlength="7" spellcheck="false" [value]="color()"
+                   (change)="escribirColor($any($event.target).value)" />
+          </label>
+        </div>
+
+        <h2 class="panel-titulo pixel">Paleta</h2>
+        <div class="muestras">
+          @for (c of paleta; track c) {
+            <button type="button" class="muestra-boton" [style.background]="c" [class.elegido]="c === color()"
+                    [title]="c" (click)="elegirColor(c)"></button>
+          }
+        </div>
+
+        @if (recientes().length > 0) {
+          <h2 class="panel-titulo pixel">Recientes</h2>
+          <div class="muestras">
+            @for (c of recientes(); track c) {
+              <button type="button" class="muestra-boton" [style.background]="c" [class.elegido]="c === color()"
+                      [title]="c" (click)="elegirColor(c)"></button>
+            }
+          </div>
+        }
+
+        @if (coloresLienzo().length > 0) {
+          <h2 class="panel-titulo pixel">En el lienzo</h2>
+          <div class="muestras">
+            @for (c of coloresLienzo(); track c) {
+              <button type="button" class="muestra-boton" [style.background]="c" [class.elegido]="c === color()"
+                      [title]="c" (click)="elegirColor(c)"></button>
+            }
+          </div>
+        }
+
+        <h2 class="panel-titulo pixel">Importar JSON</h2>
+        <div class="importar">
+          <label class="boton boton-chico">
+            ⇪ Pintar encima
+            <input type="file" accept=".json,application/json" (change)="importar($event, false)" />
+          </label>
+          <label class="boton boton-chico">
+            ⇄ Reemplazar
+            <input type="file" accept=".json,application/json" (change)="importar($event, true)" />
+          </label>
+        </div>
+
+        <p class="ayuda texto-tenue">Clic derecho borra. Atajos: B lápiz, E borrador, G relleno, I gotero, Ctrl+Z / Ctrl+Y, Ctrl+S.</p>
+      </aside>
+    }
+  </div>
+
+  <section class="grafico">
+    <div class="grafico-cabecera">
+      <h2 class="titulo-seccion">Matriz Dispersa</h2>
+      <button type="button" class="boton fondo-azul" (click)="alternarGrafico()">
+        {{ mostrarGrafico() ? 'Ocultar gráfico' : 'Generar Gráfico' }}
+      </button>
+    </div>
+    @if (mostrarGrafico()) {
+      @if (sinGuardar()) {
+        <p class="alerta alerta-info">El gráfico muestra la última versión guardada. Guarda y vuelve a generarlo para ver tus cambios.</p>
+      }
+      <app-visor-svg [solicitud]="solicitudGrafico()" [titulo]="obra.codigo + ' · ' + obra.nombre"
+                     [nombreArchivo]="'reporte_lienzo_' + obra.codigo" />
+    } @else {
+      <p class="texto-tenue">Graphviz dibuja la matriz ortogonal de esta obra: cabeceras de filas y columnas y cada nodo pintado con sus punteros.</p>
+    }
+  </section>
+} @else {
+  <p class="tarjeta pixel">Cargando el lienzo…</p>
+}
