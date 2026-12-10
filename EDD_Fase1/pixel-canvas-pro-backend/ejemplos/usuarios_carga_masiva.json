@@ -30,6 +30,60 @@
         "contrasena": "mateo123"
     },
     {
+        "id": 210,
+        "nombre": "Valentina Cruz",
+        "correo": "valentina@example.com",
+        "contrasena": "valentina123"
+    },
+    {
+        "id": 20,
+        "nombre": "Camila Pérez",
+        "correo": "camila@example.com",
+        "contrasena": "camila123"
+    },
+    {
+        "id": 60,
+        "nombre": "Joaquín Méndez",
+        "correo": "joaquin@example.com",
+        "contrasena": "joaquin123"
+    },
+    {
+        "id": 100,
+        "nombre": "Isabella Rojas",
+        "correo": "isabella@example.com",
+        "contrasena": "isabella123"
+    },
+    {
+        "id": 150,
+        "nombre": "Sebastián Ortiz",
+        "correo": "sebastian@example.com",
+        "contrasena": "sebastian123"
+    },
+    {
+        "id": 230,
+        "nombre": "Mariana Flores",
+        "correo": "mariana@example.com",
+        "contrasena": "mariana123"
+    },
+    {
+        "id": 270,
+        "nombre": "Tomás Aguilar",
+        "correo": "tomas@example.com",
+        "contrasena": "tomas123"
+    },
+    {
+        "id": 320,
+        "nombre": "Andrés Herrera",
+        "correo": "andres@example.com",
+        "contrasena": "andres123"
+    },
+    {
+        "id": 350,
+        "nombre": "Renata Vásquez",
+        "correo": "renata@example.com",
+        "contrasena": "renata123"
+    },
+    {
         "id": 90,
         "nombre": "Id repetido (se rechaza)",
         "correo": "repetido@example.com",

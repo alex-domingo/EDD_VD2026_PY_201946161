@@ -223,6 +223,10 @@ namespace {
             ordenados = lista.datos[i - 1].value("id", 0) < lista.datos[i].value("id", 0);
         }
         c.verificar(ordenados, "la lista sale en inorden (ids ascendentes)");
+        // La tabla de usuarios del panel muestra aprobadas/total: la lista trae los mismos campos que /buscar.
+        c.verificar(lista.datos.is_array() && !lista.datos.empty() && lista.datos[0].contains("totalObras") &&
+                    lista.datos[0]["totalObras"].is_null() && lista.datos.back().value("totalObras", -1) == 0,
+                    "la lista incluye totalObras (null para el administrador, 0 sin obras)");
 
         c.verificar(api.get("/api/usuarios/buscar?id=180", tokenAdmin).datos.value("nombre", "") == "Jens Pablo",
                     "buscar por id encuentra al usuario de la carga masiva");

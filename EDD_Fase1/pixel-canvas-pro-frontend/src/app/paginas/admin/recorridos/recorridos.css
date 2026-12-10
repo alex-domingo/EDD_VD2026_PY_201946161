@@ -1,0 +1,25 @@
+.subtitulo { margin: var(--espacio-2) 0 0; font-weight: 500; }
+
+.controles { display: flex; flex-wrap: wrap; gap: var(--espacio-4); margin-bottom: var(--espacio-4); }
+.grupo { display: flex; flex-wrap: wrap; gap: var(--espacio-2); margin: 0; padding: 0; border: none; }
+.grupo legend { margin-bottom: var(--espacio-2); font-size: 0.8rem; text-transform: uppercase; }
+.opcion { flex-direction: column; align-items: flex-start; gap: 2px; }
+.opcion small { font-size: 0.62rem; text-transform: none; }
+
+.secuencia { margin-bottom: var(--espacio-4); padding: var(--espacio-3); }
+.secuencia-titulo { font-size: 0.8rem; text-transform: uppercase; }
+.secuencia-vacia { margin: var(--espacio-2) 0 0; font-weight: 500; }
+
+/* Los nodos en fila, unidos por flechas, como una lista enlazada. */
+.secuencia-lista { display: flex; flex-wrap: wrap; gap: var(--espacio-2) 0; margin: var(--espacio-2) 0 0; padding: 0; list-style: none; }
+.secuencia-lista li { display: flex; align-items: center; font-size: 0.8rem; }
+.secuencia-lista li { padding: 0.2rem 0.45rem; border: 2px solid var(--negro); background: var(--blanco); }
+.secuencia-lista li:not(:last-child) { margin-right: 1.4rem; position: relative; }
+.secuencia-lista li:not(:last-child)::after { content: '→'; position: absolute; right: -1.2rem; font-family: var(--fuente-texto); font-weight: 700; }
+
+.tabla-contenedor { overflow-x: auto; padding: 0 6px 6px 0; }
+.correo { overflow-wrap: anywhere; }
+.cargando { opacity: 0.5; transition: opacity 0.15s; }
+
+.arbol { display: grid; justify-items: start; gap: var(--espacio-3); margin-top: var(--espacio-5); }
+.arbol app-visor-svg { justify-self: stretch; }
