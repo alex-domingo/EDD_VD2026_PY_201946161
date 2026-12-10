@@ -340,3 +340,124 @@ a {
 .fondo-verde { background-color: var(--verde); }
 .fondo-rosa { background-color: var(--rosa); }
 .fondo-amarillo { background-color: var(--amarillo); }
+
+/* ---- Ventanas modales (<dialog>): confirmaciones y el gráfico de una obra ---- */
+.ventana {
+  width: min(32rem, calc(100vw - 2rem));
+  padding: 0;
+  border: var(--borde);
+  background: var(--blanco);
+  box-shadow: 10px 10px 0 var(--negro);
+}
+
+.ventana.ancha {
+  width: min(72rem, calc(100vw - 2rem));
+}
+
+.ventana::backdrop {
+  background: rgb(17 17 17 / 55%);
+}
+
+.ventana-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-3);
+  padding: var(--espacio-3) var(--espacio-4) calc(var(--espacio-3) + 6px);
+  background: var(--negro) var(--franja) bottom / 100% 6px no-repeat;
+  color: var(--blanco);
+}
+
+.ventana-cabecera.peligro {
+  background-color: var(--rojo);
+}
+
+.ventana-cabecera h2 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.ventana-mensaje {
+  margin: 0;
+  padding: var(--espacio-4);
+  font-size: 1.05rem;
+  font-weight: 500;
+  white-space: pre-line;
+}
+
+.ventana-cuerpo {
+  padding: var(--espacio-4);
+}
+
+.ventana-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--espacio-2);
+  padding: 0 var(--espacio-4) var(--espacio-4);
+}
+
+/* ---- Utilidades de las pantallas del artista y del administrador ---- */
+.encabezado-pagina {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--espacio-3);
+  margin-bottom: var(--espacio-4);
+}
+
+.encabezado-pagina h1 {
+  margin: 0;
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-2);
+}
+
+.boton-chico {
+  padding: 0.35rem 0.6rem;
+  font-size: 0.72rem;
+}
+
+/* Botón con aspecto de pestaña elegida (filtros, herramientas). */
+.boton.elegido {
+  background: var(--negro);
+  color: var(--blanco);
+}
+
+.estado-vacio {
+  display: grid;
+  justify-items: center;
+  gap: var(--espacio-3);
+  padding: var(--espacio-5) var(--espacio-4);
+  text-align: center;
+}
+
+.estado-vacio p {
+  max-width: 30rem;
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 500;
+}
+
+/* Barra de progreso en bloques, como la vida de un videojuego. */
+.progreso {
+  display: flex;
+  gap: 3px;
+  height: 1.1rem;
+  padding: 3px;
+  border: 2px solid var(--negro);
+  background: var(--blanco);
+}
+
+.progreso i {
+  flex: 1;
+  background: #e4e2dc;
+}
+
+.progreso i.lleno {
+  background: var(--negro);
+}
