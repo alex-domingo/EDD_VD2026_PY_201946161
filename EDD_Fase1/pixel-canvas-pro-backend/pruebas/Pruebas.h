@@ -27,5 +27,6 @@ void probarListaDeListas(Contador &contador);
 void probarArbolBST(Contador &contador);
 void probarArbolAVL(Contador &contador);
 void probarSistemaPixelCanvas(Contador &contador);
+void probarServidorApi(Contador &contador);
 
 #endif // PIXEL_CANVAS_PRO_PRUEBAS_H

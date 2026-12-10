@@ -1,0 +1,44 @@
+[
+    {
+        "id": 180,
+        "nombre": "Jens Pablo",
+        "correo": "jens@example.com",
+        "contrasena": "12345"
+    },
+    {
+        "id": 90,
+        "nombre": "Lucía Morales",
+        "correo": "lucia@example.com",
+        "contrasena": "lucia123"
+    },
+    {
+        "id": 250,
+        "nombre": "Diego Ramírez",
+        "correo": "diego@example.com",
+        "contrasena": "diego123"
+    },
+    {
+        "id": 40,
+        "nombre": "Sofía Castillo",
+        "correo": "sofia@example.com",
+        "contrasena": "sofia123"
+    },
+    {
+        "id": 120,
+        "nombre": "Mateo López",
+        "correo": "mateo@example.com",
+        "contrasena": "mateo123"
+    },
+    {
+        "id": 90,
+        "nombre": "Id repetido (se rechaza)",
+        "correo": "repetido@example.com",
+        "contrasena": "x"
+    },
+    {
+        "id": 300,
+        "nombre": "Correo inválido (se rechaza)",
+        "correo": "sin-arroba.com",
+        "contrasena": "x"
+    }
+]

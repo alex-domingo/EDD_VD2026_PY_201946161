@@ -1,4 +1,5 @@
-// Punto de entrada de las pruebas del backend. No levanta el servidor: ejercita las estructuras y la lógica del sistema.
+// Punto de entrada de las pruebas del backend: ejercitamos las estructuras, la lógica del sistema y,
+// al final, la API REST en un servidor de prueba con un puerto libre.
 
 #include <iostream>
 
@@ -24,6 +25,7 @@ int main() {
     probarArbolBST(contador);
     probarArbolAVL(contador);
     probarSistemaPixelCanvas(contador);
+    probarServidorApi(contador);
 
     std::cout << "\n===== Resultado: " << contador.correctas << " correctas, " << contador.fallidas
               << " fallidas =====\n";

@@ -1,0 +1,258 @@
+# Colección de peticiones de la API REST de PixelCanvas Pro (Fase 7).
+#
+# La abrimos en CLion con el cliente HTTP integrado: primero ejecutamos el objetivo
+# "pixel_canvas_pro_backend" y luego pulsamos el triángulo verde junto a cada petición.
+# Conviene ejecutarlas en orden: los scripts "> {% ... %}" guardan los tokens y los ids que
+# usan las peticiones siguientes. Si reiniciamos el servidor, volvemos a empezar desde el login.
+#
+# Todas las respuestas son JSON (los reportes son SVG). Los errores tienen siempre la forma
+# { "error": "mensaje", "tipo": "DATOS_INVALIDOS | CREDENCIALES_INVALIDAS | SIN_PERMISO | NO_ENCONTRADO | CONFLICTO | ..." }
+# con los códigos 400, 401, 403, 404 y 409.
+
+@servidor = http://localhost:8080
+
+### 1. Salud del backend (no necesita token)
+GET {{servidor}}/api/salud
+
+### 2. Login del administrador -> guardamos su token
+POST {{servidor}}/api/auth/login
+Content-Type: application/json
+
+{
+  "correo": "pixeladmin@pixelart.org",
+  "contrasena": "VD2026"
+}
+
+> {% client.global.set("tokenAdmin", response.body.token); %}
+
+### 3. Login con contraseña incorrecta -> 401 CREDENCIALES_INVALIDAS
+POST {{servidor}}/api/auth/login
+Content-Type: application/json
+
+{
+  "correo": "pixeladmin@pixelart.org",
+  "contrasena": "incorrecta"
+}
+
+### 4. Registro autónomo de una artista -> 201, guardamos su token y su id
+POST {{servidor}}/api/auth/registro
+Content-Type: application/json
+
+{
+  "nombre": "Ana Pixel",
+  "correo": "ana@pixel.com",
+  "contrasena": "ana123"
+}
+
+> {%
+    client.global.set("tokenArtista", response.body.token);
+    client.global.set("idArtista", response.body.usuario.id);
+%}
+
+### 5. ¿Quién tiene la sesión? (sirve para recargar la página en Angular)
+GET {{servidor}}/api/auth/sesion
+Authorization: Bearer {{tokenArtista}}
+
+### 6. La artista actualiza su cuenta (solo cambiamos los campos que enviamos)
+PUT {{servidor}}/api/cuenta
+Authorization: Bearer {{tokenArtista}}
+Content-Type: application/json
+
+{
+  "nombre": "Ana María Pixel"
+}
+
+### 7. Sin token -> 401 SIN_SESION
+GET {{servidor}}/api/usuarios
+
+### 8. Con token de artista -> 403 SIN_PERMISO
+GET {{servidor}}/api/usuarios
+Authorization: Bearer {{tokenArtista}}
+
+# =============================================================================================
+# Gestión de usuarios (administrador)
+# =============================================================================================
+
+### 9. Carga masiva con el archivo de ejemplo (5 válidos y 2 rechazados con su motivo)
+POST {{servidor}}/api/usuarios/carga-masiva
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+< ../ejemplos/usuarios_carga_masiva.json
+
+### 10. Registro manual con id (sin "id", el sistema asigna el siguiente)
+POST {{servidor}}/api/usuarios
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+  "id": 60,
+  "nombre": "Bruno Díaz",
+  "correo": "bruno@pixel.com",
+  "contrasena": "bruno123"
+}
+
+### 11. Lista de usuarios en inorden, con su semáforo
+GET {{servidor}}/api/usuarios
+Authorization: Bearer {{tokenAdmin}}
+
+### 12. Buscar por id
+GET {{servidor}}/api/usuarios/buscar?id=180
+Authorization: Bearer {{tokenAdmin}}
+
+### 13. Buscar por correo (sin importar mayúsculas)
+GET {{servidor}}/api/usuarios/buscar?correo=LUCIA@example.com
+Authorization: Bearer {{tokenAdmin}}
+
+### 14. Eliminar un usuario (libera su cartera y cierra sus sesiones)
+DELETE {{servidor}}/api/usuarios/250
+Authorization: Bearer {{tokenAdmin}}
+
+# =============================================================================================
+# Galería y lienzo (artista)
+# =============================================================================================
+
+### 15. Importar una obra con el lienzo de ejemplo -> 201, guardamos su id
+POST {{servidor}}/api/artistas/{{idArtista}}/obras
+Authorization: Bearer {{tokenArtista}}
+Content-Type: application/json
+
+{
+  "nombre": "Corazón",
+  "lienzo": [
+    {
+      "id_capa": 1,
+      "pixeles": [
+        { "fila": 0, "columna": 1, "color": "#E63946" },
+        { "fila": 0, "columna": 2, "color": "#E63946" },
+        { "fila": 1, "columna": 0, "color": "#E63946" },
+        { "fila": 1, "columna": 3, "color": "#E63946" },
+        { "fila": 2, "columna": 1, "color": "#E63946" },
+        { "fila": 2, "columna": 2, "color": "#E63946" }
+      ]
+    }
+  ]
+}
+
+> {% client.global.set("idObra", response.body.id); %}
+
+### 16. Obra en blanco de 8 x 8 (sin "lienzo")
+POST {{servidor}}/api/artistas/{{idArtista}}/obras
+Authorization: Bearer {{tokenArtista}}
+Content-Type: application/json
+
+{
+  "nombre": "Boceto",
+  "filas": 8,
+  "columnas": 8
+}
+
+> {% client.global.set("idBoceto", response.body.id); %}
+
+### 17. Galería de la artista
+GET {{servidor}}/api/artistas/{{idArtista}}/obras
+Authorization: Bearer {{tokenArtista}}
+
+### 18. Detalle de la obra con su lienzo en capas
+GET {{servidor}}/api/obras/{{idObra}}
+Authorization: Bearer {{tokenArtista}}
+
+### 19. Pintar un píxel
+POST {{servidor}}/api/obras/{{idObra}}/pixel
+Authorization: Bearer {{tokenArtista}}
+Content-Type: application/json
+
+{
+  "fila": 3,
+  "columna": 3,
+  "color": "#1d3557"
+}
+
+### 20. Borrar un píxel
+DELETE {{servidor}}/api/obras/{{idObra}}/pixel?fila=3&columna=3
+Authorization: Bearer {{tokenArtista}}
+
+### 21. Guardar el lienzo completo (botón Guardar del editor) con el archivo de ejemplo
+PUT {{servidor}}/api/obras/{{idObra}}/pixeles
+Authorization: Bearer {{tokenArtista}}
+Content-Type: application/json
+
+< ../ejemplos/lienzo_corazon.json
+
+### 22. Exportar el lienzo (descarga ART-001.json)
+GET {{servidor}}/api/obras/{{idObra}}/exportar
+Authorization: Bearer {{tokenArtista}}
+
+### 23. Reporte Graphviz del lienzo (SVG)
+GET {{servidor}}/api/reportes/matriz/{{idObra}}
+Authorization: Bearer {{tokenArtista}}
+
+### 24. Enviar a revisión
+POST {{servidor}}/api/obras/{{idObra}}/enviar
+Authorization: Bearer {{tokenArtista}}
+
+### 25. Un lienzo vacío no se envía -> 409 CONFLICTO
+POST {{servidor}}/api/obras/{{idBoceto}}/enviar
+Authorization: Bearer {{tokenArtista}}
+
+### 26. Eliminar un borrador
+DELETE {{servidor}}/api/obras/{{idBoceto}}
+Authorization: Bearer {{tokenArtista}}
+
+# =============================================================================================
+# Supervisión y evaluación (administrador)
+# =============================================================================================
+
+### 27. Obras pendientes de evaluar
+GET {{servidor}}/api/obras?estado=EN_REVISION
+Authorization: Bearer {{tokenAdmin}}
+
+### 28. Todas las obras de todas las carteras
+GET {{servidor}}/api/obras
+Authorization: Bearer {{tokenAdmin}}
+
+### 29. Aceptar la obra (entra a la bitácora AVL). Para rechazar usamos "RECHAZADO".
+POST {{servidor}}/api/obras/{{idObra}}/evaluar
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+  "decision": "ACEPTADO"
+}
+
+### 30. Evaluarla otra vez -> 409 CONFLICTO
+POST {{servidor}}/api/obras/{{idObra}}/evaluar
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+  "decision": "RECHAZADO"
+}
+
+# =============================================================================================
+# Recorridos y reportes (administrador)
+# =============================================================================================
+
+### 31. Recorrido del BST: pre, in o post
+GET {{servidor}}/api/recorridos/bst/pre
+Authorization: Bearer {{tokenAdmin}}
+
+### 32. Recorrido del AVL de la bitácora
+GET {{servidor}}/api/recorridos/avl/in
+Authorization: Bearer {{tokenAdmin}}
+
+### 33. Reporte del BST con semáforo (SVG)
+GET {{servidor}}/api/reportes/bst
+Authorization: Bearer {{tokenAdmin}}
+
+### 34. Reporte del AVL (SVG)
+GET {{servidor}}/api/reportes/avl
+Authorization: Bearer {{tokenAdmin}}
+
+### 35. Reporte de la Lista de Listas, en JSON con las rutas del .dot y del .svg
+GET {{servidor}}/api/reportes/lista?formato=json
+Authorization: Bearer {{tokenAdmin}}
+
+### 36. Cerrar la sesión de la artista
+POST {{servidor}}/api/auth/logout
+Authorization: Bearer {{tokenArtista}}
