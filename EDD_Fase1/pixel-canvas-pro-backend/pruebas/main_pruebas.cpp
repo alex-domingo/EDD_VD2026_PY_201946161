@@ -1,5 +1,6 @@
 // Punto de entrada de las pruebas del backend: ejercitamos las estructuras, la lógica del sistema y,
-// al final, la API REST en un servidor de prueba con un puerto libre.
+// después, la API REST en un servidor de prueba con un puerto libre. Al final corremos las pruebas
+// integrales con los datos de datos-prueba/ y revisamos que no quede memoria sin liberar.
 
 #include <iostream>
 
@@ -26,6 +27,8 @@ int main() {
     probarArbolAVL(contador);
     probarSistemaPixelCanvas(contador);
     probarServidorApi(contador);
+    probarIntegrales(contador);
+    probarSinNodosVivos(contador);
 
     std::cout << "\n===== Resultado: " << contador.correctas << " correctas, " << contador.fallidas
               << " fallidas =====\n";

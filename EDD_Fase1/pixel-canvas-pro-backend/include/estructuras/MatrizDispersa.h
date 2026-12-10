@@ -3,6 +3,7 @@
 
 #include <string>
 
+#include "estructuras/ContadorInstancias.h"
 #include "modelos/Pixel.h"
 
 // ---------------------------------------------------------------------------------------------
@@ -25,7 +26,7 @@
 // ---------------------------------------------------------------------------------------------
 
 // Nodo de un píxel coloreado. Conoce sus cuatro vecinos ortogonales que también tienen color.
-struct NodoCelda {
+struct NodoCelda : ContadorInstancias<NodoCelda> {
     int fila;
     int columna;
     std::string color;
@@ -41,7 +42,7 @@ struct NodoCelda {
 // Nodo cabecera de una fila o de una columna.
 // En una cabecera de fila, "primero" apunta a la celda más a la izquierda de esa fila.
 // En una cabecera de columna, "primero" apunta a la celda más arriba de esa columna.
-struct NodoCabecera {
+struct NodoCabecera : ContadorInstancias<NodoCabecera> {
     int indice;
 
     NodoCabecera *anterior = nullptr;
@@ -51,7 +52,7 @@ struct NodoCabecera {
     explicit NodoCabecera(int indice);
 };
 
-class MatrizDispersa {
+class MatrizDispersa : public ContadorInstancias<MatrizDispersa> {
 public:
     MatrizDispersa() = default;
     ~MatrizDispersa();

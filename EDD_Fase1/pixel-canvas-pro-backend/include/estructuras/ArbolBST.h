@@ -4,6 +4,7 @@
 #include <functional>
 #include <string>
 
+#include "estructuras/ContadorInstancias.h"
 #include "estructuras/Recorrido.h"
 #include "modelos/Usuario.h"
 
@@ -25,7 +26,7 @@ class ListaDeListas;
 // ---------------------------------------------------------------------------------------------
 
 // Nodo del árbol. Es dueño de su usuario (lo guarda por valor).
-struct NodoUsuario {
+struct NodoUsuario : ContadorInstancias<NodoUsuario> {
     Usuario usuario;
 
     NodoUsuario *izquierdo = nullptr;

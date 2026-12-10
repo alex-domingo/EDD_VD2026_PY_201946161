@@ -42,6 +42,11 @@ target_include_directories(pixel_canvas_nucleo SYSTEM PUBLIC "${CMAKE_CURRENT_SO
 target_compile_definitions(pixel_canvas_nucleo PUBLIC
         PIXEL_CANVAS_DIRECTORIO_REPORTES="${CMAKE_CURRENT_SOURCE_DIR}/reportes")
 
+# Los datos de prueba (Fase 11) viven en EDD_Fase1/datos-prueba, junto al backend y al frontend.
+# Los usan las pruebas integrales y el servidor cuando lo iniciamos con --datos-prueba.
+target_compile_definitions(pixel_canvas_nucleo PUBLIC
+        PIXEL_CANVAS_DIRECTORIO_DATOS_PRUEBA="${CMAKE_CURRENT_SOURCE_DIR}/../datos-prueba")
+
 # cpp-httplib levanta un hilo por conexión, así que enlazamos la biblioteca de hilos.
 find_package(Threads REQUIRED)
 target_link_libraries(pixel_canvas_nucleo PUBLIC Threads::Threads)

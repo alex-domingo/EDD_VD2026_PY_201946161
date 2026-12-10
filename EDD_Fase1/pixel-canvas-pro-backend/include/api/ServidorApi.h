@@ -46,6 +46,11 @@ public:
     // Si pedimos el puerto 0, después de esperarListo() aquí tenemos el puerto real.
     int obtenerPuerto() const;
 
+    // Acceso al sistema ANTES de iniciar el servidor, para precargar el escenario de prueba
+    // (main.cpp con --datos-prueba y las pruebas integrales). Una vez iniciado, solo las rutas
+    // tocan el sistema, siempre con el mutex tomado.
+    SistemaPixelCanvas &sistemaParaPrecarga();
+
 private:
     // Declaramos el sistema y las sesiones antes que el servidor para que se destruyan después:
     // así ninguna ruta en curso usa un sistema ya liberado.

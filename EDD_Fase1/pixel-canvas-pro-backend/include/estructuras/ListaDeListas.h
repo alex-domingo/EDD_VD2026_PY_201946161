@@ -4,6 +4,7 @@
 #include <functional>
 #include <string>
 
+#include "estructuras/ContadorInstancias.h"
 #include "modelos/Obra.h"
 
 // ---------------------------------------------------------------------------------------------
@@ -26,7 +27,7 @@
 // ---------------------------------------------------------------------------------------------
 
 // Nodo de la lista interna. Es dueño de su obra (y por lo tanto de su lienzo).
-struct NodoObra {
+struct NodoObra : ContadorInstancias<NodoObra> {
     Obra *obra;
 
     NodoObra *anterior = nullptr;
@@ -40,7 +41,7 @@ struct NodoObra {
 };
 
 // Nodo de la cabecera circular. El usuario del BST apunta a este nodo (Usuario::cartera).
-struct NodoArtista {
+struct NodoArtista : ContadorInstancias<NodoArtista> {
     int idArtista;
     std::string nombre;
 

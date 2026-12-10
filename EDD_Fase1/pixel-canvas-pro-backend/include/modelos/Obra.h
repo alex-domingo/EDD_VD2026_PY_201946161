@@ -3,6 +3,7 @@
 
 #include <string>
 
+#include "estructuras/ContadorInstancias.h"
 #include "estructuras/MatrizDispersa.h"
 
 // Ciclo de vida de una obra: Borrador -> En Revisión -> Aceptado o Rechazado.
@@ -31,7 +32,7 @@ bool transicionValida(EstadoObra actual, EstadoObra nuevo);
 // Obra de Pixel Art. Cada obra es dueña de su lienzo (una Matriz Dispersa en memoria dinámica):
 // lo creamos en el constructor y lo liberamos en el destructor.
 // ---------------------------------------------------------------------------------------------
-struct Obra {
+struct Obra : ContadorInstancias<Obra> {
     // Entero autoincremental que asigna la Lista de Listas; lo mostramos como ART-001.
     int id;
     std::string nombre;
