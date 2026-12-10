@@ -1,0 +1,56 @@
+.visor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+}
+
+.visor-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-2);
+}
+
+.visor-cabecera h2 {
+  margin: 0;
+  font-size: 1.3rem;
+}
+
+.visor-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-1);
+}
+
+.visor-lienzo {
+  min-height: 12rem;
+  max-height: 70vh;
+  overflow: auto;
+  padding: var(--espacio-3);
+  border: var(--borde);
+  background-color: #fff;
+  background-image:
+    linear-gradient(45deg, #f4f5f8 25%, transparent 25%),
+    linear-gradient(-45deg, #f4f5f8 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #f4f5f8 75%),
+    linear-gradient(-45deg, transparent 75%, #f4f5f8 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+  text-align: center;
+}
+
+.visor-lienzo img {
+  display: block;
+  margin: 0 auto;
+  max-width: none;
+  transition: width 0.15s ease;
+}
+
+.visor-cargando img {
+  opacity: 0.4;
+}
+
+.visor-lienzo img.ajustado {
+  max-width: 100%;
+}

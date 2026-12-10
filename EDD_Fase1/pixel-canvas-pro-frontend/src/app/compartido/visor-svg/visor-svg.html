@@ -1,0 +1,31 @@
+<section class="visor tarjeta">
+  <header class="visor-cabecera">
+    <h2>{{ titulo() }}</h2>
+    <div class="visor-acciones">
+      <button type="button" class="boton boton-primario" (click)="generar()" [disabled]="cargando()">
+        {{ cargando() ? 'Generando…' : 'Generar Gráfico' }}
+      </button>
+      <button type="button" class="boton" (click)="alejar()" [disabled]="!urlSvg()" title="Alejar">−</button>
+      <button type="button" class="boton" (click)="restablecer()" [disabled]="!urlSvg()" title="Ajustar al visor">
+        {{ zoom() === null ? 'Ajustar' : zoom() + '%' }}
+      </button>
+      <button type="button" class="boton" (click)="acercar()" [disabled]="!urlSvg()" title="Acercar">+</button>
+      <button type="button" class="boton" (click)="descargar()" [disabled]="!urlSvg()">Descargar SVG</button>
+      <button type="button" class="boton" (click)="abrirEnPestana()" [disabled]="!urlSvg()">Abrir</button>
+    </div>
+  </header>
+
+  @if (error(); as mensaje) {
+    <p class="alerta alerta-error" role="alert">{{ mensaje }}</p>
+  }
+
+  <div class="visor-lienzo" [class.visor-cargando]="cargando()">
+    @if (urlSvg(); as url) {
+      <img [src]="url" [alt]="titulo()" [class.ajustado]="zoom() === null" [style.width.%]="zoom()" />
+    } @else if (cargando()) {
+      <p class="texto-tenue">Generando el gráfico con Graphviz…</p>
+    } @else if (!error()) {
+      <p class="texto-tenue">Pulsa "Generar Gráfico" para dibujar la estructura.</p>
+    }
+  </div>
+</section>

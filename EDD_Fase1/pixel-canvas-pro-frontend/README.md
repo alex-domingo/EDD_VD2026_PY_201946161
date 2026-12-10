@@ -1,59 +1,34 @@
-# PixelCanvasProFrontend
+# PixelCanvas Pro: frontend
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.0.4.
+Interfaz web en Angular 21 que consume la API REST del backend en C++ (`../pixel-canvas-pro-backend`).
 
-## Development server
+## Cómo levantarlo
 
-To start a local development server, run:
+1. Ejecutamos el backend desde CLion (objetivo `pixel_canvas_pro_backend`); queda escuchando en `http://localhost:8080`.
+2. En esta carpeta: `npm install` (solo la primera vez) y luego `npm start` (`ng serve`).
+3. Abrimos `http://localhost:4200`. El administrador entra con `pixeladmin@pixelart.org` / `VD2026`.
 
-```bash
-ng serve
+`ng serve` usa `proxy.conf.json` para mandar todo lo que empieza por `/api` al backend, así que los
+servicios usan rutas relativas y no dependemos de CORS durante el desarrollo.
+
+## Pruebas
+
+`npm test -- --watch=false` corre las pruebas unitarias con Vitest (servicio de sesión, interceptores y guards).
+
+## Estructura
+
+```
+src/app/
+  core/
+    configuracion.ts      URL de la API y clave de la sesión en localStorage
+    modelos/              Interfaces iguales al JSON de la API (Usuario, Obra, Lienzo, Bitácora, reportes, errores)
+    servicios/            AuthService, UsuariosService, ObrasService, ReportesService
+    interceptores/        token (Authorization: Bearer) y errores ({ error, tipo } -> ErrorApi)
+    guards/               artistaGuard, adminGuard e invitadoGuard
+  layout/                 Diseño común: barra superior, menú lateral por rol y estado de la API
+  compartido/             Visor de SVG de Graphviz, insignias de semáforo y estado, utilidades
+  paginas/                Login/registro, resumen del administrador y 404
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+Las pantallas del artista (galería, editor) llegan en la Fase 9 y las del administrador en la Fase 10;
+mientras tanto sus rutas muestran una página de marcador.
