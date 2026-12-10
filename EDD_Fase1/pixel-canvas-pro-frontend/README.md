@@ -13,7 +13,7 @@ servicios usan rutas relativas y no dependemos de CORS durante el desarrollo.
 
 ## Pruebas
 
-`npm test -- --watch=false` corre las pruebas unitarias con Vitest (servicio de sesión, interceptores y guards).
+`npm test -- --watch=false` corre las 40 pruebas unitarias con Vitest (sesión, interceptores, guards, utilidades y pantallas).
 
 ## Estructura
 
@@ -27,8 +27,8 @@ src/app/
     guards/               artistaGuard, adminGuard e invitadoGuard
   layout/                 Diseño común: barra superior, menú lateral por rol y estado de la API
   compartido/             Visor de SVG de Graphviz, insignias de semáforo y estado, utilidades
-  paginas/                Login/registro, resumen del administrador y 404
+  paginas/                Login/registro, pantallas del artista, panel del administrador y 404
 ```
 
-Las pantallas del artista (galería, editor) llegan en la Fase 9 y las del administrador en la Fase 10;
-mientras tanto sus rutas muestran una página de marcador.
+Las pantallas de cada rol y su uso están en `../documentación/manual-usuario.md`; la arquitectura
+y la API, en `../documentación/manual-tecnico.md`.

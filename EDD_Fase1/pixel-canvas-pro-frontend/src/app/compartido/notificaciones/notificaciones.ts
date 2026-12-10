@@ -2,7 +2,7 @@ import { Component, ElementRef, effect, inject, viewChild } from '@angular/core'
 
 import { NotificacionesService } from './notificaciones.service';
 
-// Dibuja los avisos flotantes y la ventana de confirmación. Va una sola vez, en LayoutPanel.
+// Dibujamos los avisos flotantes y la ventana de confirmación. La colocamos una sola vez, en LayoutPanel.
 @Component({
   selector: 'app-notificaciones',
   template: `
