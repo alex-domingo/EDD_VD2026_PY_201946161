@@ -1,0 +1,54 @@
+<div class="panel">
+  <header class="barra-superior">
+    <a class="marca" routerLink="/" aria-label="PixelCanvas Pro, inicio">
+      <span class="marca-icono" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <span class="marca-texto">Pixel<br />Canvas</span>
+      <span class="marca-pro">PRO</span>
+    </a>
+
+    <button type="button" class="boton-menu" (click)="alternarMenu()" [attr.aria-expanded]="menuAbierto()"
+            aria-label="Abrir menú">☰</button>
+
+    <nav class="pestanas" [class.abiertas]="menuAbierto()" aria-label="Menú principal">
+      @for (opcion of menu(); track opcion.ruta) {
+        <a [routerLink]="opcion.ruta" routerLinkActive="activa" class="pestana" [attr.data-color]="opcion.color"
+           (click)="menuAbierto.set(false)">
+          <span class="pestana-icono" aria-hidden="true">{{ opcion.icono }}</span>{{ opcion.texto }}
+        </a>
+      }
+    </nav>
+
+    @if (auth.usuario(); as usuario) {
+      <div class="usuario">
+        <div class="usuario-datos">
+          <span class="usuario-nombre">{{ usuario.nombre }}</span>
+          <span class="usuario-rol">{{ usuario.rolTexto }} · ID {{ usuario.id }}</span>
+        </div>
+        @if (usuario.rol === 'ARTISTA') {
+          <app-insignia-semaforo [semaforo]="usuario.semaforo" [aprobadas]="usuario.obrasAprobadas" />
+        }
+        <button type="button" class="boton boton-primario" (click)="cerrarSesion()">Salir</button>
+      </div>
+    }
+  </header>
+  <div class="franja" aria-hidden="true"></div>
+
+  <main class="contenido">
+    <router-outlet />
+  </main>
+
+  <footer class="pie">
+    <span class="estado-api" [class.conectada]="apiConectada() === true" [class.caida]="apiConectada() === false">
+      <span class="punto"></span>
+      @switch (apiConectada()) {
+        @case (true) { API conectada }
+        @case (false) { API sin conexión }
+        @default { Conectando… }
+      }
+    </span>
+    @if (apiConectada() && !graphvizDisponible()) {
+      <span class="estado-api caida">Graphviz no está instalado en el servidor</span>
+    }
+    <span>{{ tituloPanel() }}</span>
+  </footer>
+</div>

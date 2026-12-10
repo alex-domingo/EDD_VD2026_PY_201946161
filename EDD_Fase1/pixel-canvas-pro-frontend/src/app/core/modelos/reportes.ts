@@ -1,0 +1,37 @@
+import { NodoBitacora } from './evaluacion';
+import { Usuario } from './usuario';
+
+// Reportes Graphviz que genera el backend.
+export type TipoReporte = 'bst' | 'avl' | 'lista';
+
+// Un reporte de estructura global o el lienzo de una obra.
+export type SolicitudReporte = { tipo: TipoReporte } | { tipo: 'matriz'; idObra: number };
+
+// Con ?formato=json la API devuelve además dónde quedaron el .dot y el .svg.
+export interface ReporteJson {
+  rutaDot: string;
+  rutaSvg: string;
+  svg: string;
+}
+
+export type EstructuraRecorrido = 'bst' | 'avl';
+export type TipoRecorrido = 'pre' | 'in' | 'post';
+
+export type FilaRecorridoBst = Usuario & { posicion: number };
+export type FilaRecorridoAvl = NodoBitacora & { posicion: number };
+
+export interface Recorrido<T> {
+  estructura: EstructuraRecorrido;
+  recorrido: string;
+  elementos: T[];
+}
+
+// GET /api/salud.
+export interface EstadoSalud {
+  estado: string;
+  servicio: string;
+  version: string;
+  graphviz: boolean;
+  usuarios: number;
+  sesionesAbiertas: number;
+}

@@ -25,6 +25,11 @@
               }
             ],
             "styles": [
+              "@fontsource/archivo-black/400.css",
+              "@fontsource/silkscreen/400.css",
+              "@fontsource/space-grotesk/400.css",
+              "@fontsource/space-grotesk/500.css",
+              "@fontsource/space-grotesk/700.css",
               "src/styles.css"
             ]
           },
@@ -54,6 +59,9 @@
         },
         "serve": {
           "builder": "@angular/build:dev-server",
+          "options": {
+            "proxyConfig": "proxy.conf.json"
+          },
           "configurations": {
             "production": {
               "buildTarget": "pixel-canvas-pro-frontend:build:production"

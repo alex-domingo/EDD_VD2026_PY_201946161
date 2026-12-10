@@ -1,0 +1,129 @@
+.entrada {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  align-items: center;
+  gap: var(--espacio-5);
+  max-width: 72rem;
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: var(--espacio-5) var(--espacio-4);
+}
+
+.marca {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3);
+}
+
+.marca-texto {
+  font-family: var(--fuente-pixel);
+  font-size: 1.3rem;
+  text-transform: uppercase;
+}
+
+.marca-pro {
+  padding: 0 0.35rem;
+  background: var(--negro);
+  color: var(--amarillo);
+}
+
+h1 {
+  margin: var(--espacio-4) 0 var(--espacio-3);
+  font-size: clamp(2.6rem, 6vw, 4.6rem);
+  line-height: 0.95;
+}
+
+/* Cuadro amarillo que parpadea como cursor de consola. */
+.cursor {
+  display: inline-block;
+  width: 0.35em;
+  height: 0.35em;
+  margin-left: 0.25em;
+  background: var(--amarillo);
+  animation: parpadeo 1s steps(1) infinite;
+}
+
+@keyframes parpadeo {
+  50% { opacity: 0; }
+}
+
+.lema {
+  max-width: 32rem;
+  margin: 0 0 var(--espacio-4);
+  font-size: 1.15rem;
+  font-weight: 500;
+}
+
+.rasgos {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--espacio-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rasgos li {
+  padding: var(--espacio-3);
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.rasgos strong {
+  display: block;
+  font-family: var(--fuente-titulo);
+  font-size: 1.3rem;
+  font-weight: 400;
+  text-transform: uppercase;
+}
+
+.formulario-entrada {
+  padding: 0;
+}
+
+.cuerpo {
+  padding: var(--espacio-4);
+}
+
+.formulario-entrada form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+}
+
+.pestanas {
+  display: flex;
+  border-bottom: var(--borde);
+}
+
+.pestanas button {
+  flex: 1;
+  padding: var(--espacio-3);
+  border: 0;
+  background: var(--negro);
+  color: var(--blanco);
+  font-family: var(--fuente-titulo);
+  font-size: 0.95rem;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.pestanas button + button {
+  border-left: var(--borde);
+}
+
+.pestanas button.activa {
+  background: var(--rosa);
+  color: var(--negro);
+}
+
+@media (max-width: 850px) {
+  .entrada {
+    grid-template-columns: 1fr;
+    gap: var(--espacio-4);
+  }
+
+  .rasgos {
+    grid-template-columns: 1fr;
+  }
+}
