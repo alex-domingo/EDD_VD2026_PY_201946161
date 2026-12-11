@@ -23,7 +23,10 @@ export interface LecturaLienzo {
 }
 
 export const TAMANO_PREDETERMINADO = 16;
-export const TAMANO_MAXIMO = 256;
+// Un JSON de ~30 MB llega a unos 700 x 700 píxeles; dejamos margen (igual que el backend).
+export const TAMANO_MAXIMO = 1024;
+// Peso máximo del archivo JSON que dejamos importar (el backend acepta peticiones de hasta 64 MB).
+export const PESO_MAXIMO_ARCHIVO_MB = 64;
 
 export function clave(fila: number, columna: number): string {
   return `${fila},${columna}`;

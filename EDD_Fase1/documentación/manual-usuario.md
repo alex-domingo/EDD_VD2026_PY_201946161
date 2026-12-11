@@ -76,7 +76,7 @@ Botones de cada tarjeta:
 2. Elegir el **lienzo**:
     - *En blanco*: se pinta desde cero en el editor.
     - *Importar JSON*: arrastrar o elegir un archivo de capas, pegar el texto o usar un ejemplo. El sistema lo valida y muestra cuántas capas y píxeles trae.
-3. Elegir el **tamaño** (8×8 a 64×64, o personalizado hasta 256×256). Si el JSON pinta más lejos, el lienzo crece.
+3. Elegir el **tamaño** (8×8 a 64×64, o personalizado hasta 1024×1024). Si el JSON pinta más lejos, el lienzo crece.
 4. Presionar **Crear y abrir el editor**. La obra queda como *Borrador*.
 
 ![Importar un lienzo JSON con vista previa](capturas/07-importar-json.png)

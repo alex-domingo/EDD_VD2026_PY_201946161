@@ -309,6 +309,125 @@ namespace {
     }
 }
 
+namespace {
+    // Lienzo con el formato del enunciado (con sangría, como lo guarda un editor): una capa de
+    // lado x lado con un degradado. Con lado = 700 pesa unos 30 MB, como el archivo de la calificación.
+    std::string lienzoPesado(int lado) {
+        static const char *const HEX = "0123456789ABCDEF";
+        std::string texto = "[\n    {\n        \"id_capa\": 1,\n        \"pixeles\": [\n";
+        texto.reserve(static_cast<std::size_t>(lado) * lado * 64);
+        for (int f = 0; f < lado; ++f) {
+            for (int c = 0; c < lado; ++c) {
+                const int r = f * 255 / lado;
+                const int g = c * 255 / lado;
+                const int b = (f ^ c) & 255;
+                texto += "            {\"fila\": " + std::to_string(f) + ", \"columna\": " + std::to_string(c) +
+                         ", \"color\": \"#";
+                texto += HEX[r >> 4];
+                texto += HEX[r & 15];
+                texto += HEX[g >> 4];
+                texto += HEX[g & 15];
+                texto += HEX[b >> 4];
+                texto += HEX[b & 15];
+                texto += (f == lado - 1 && c == lado - 1) ? "\"}\n" : "\"},\n";
+            }
+        }
+        texto += "        ]\n    }\n]\n";
+        return texto;
+    }
+
+    // La carga masiva (ordenar y enlazar al final) debe dejar exactamente lo mismo que insertar
+    // píxel por píxel en el orden de las capas.
+    void probarCargaMasiva(Contador &c) {
+        std::cout << "\n-- Carga masiva desde JSON --\n";
+        // Tres capas desordenadas por id que se pisan entre sí, con coordenadas pseudoaleatorias.
+        unsigned int semilla = 12345;
+        auto aleatorio = [&semilla](int maximo) {
+            semilla = semilla * 1103515245u + 12345u;
+            return static_cast<int>((semilla >> 16) % static_cast<unsigned int>(maximo));
+        };
+        const int idsCapas[] = {3, 1, 2};
+        const char *const colores[] = {"#112233", "#ABCDEF", "#F0A"};
+        std::string texto = "[";
+        MatrizDispersa esperada;
+        // Primero armamos los píxeles de cada capa y luego los aplicamos en orden de id (1, 2, 3).
+        std::string pixelesPorCapa[3];
+        int filas[3][400];
+        int columnas[3][400];
+        for (int k = 0; k < 3; ++k) {
+            for (int p = 0; p < 400; ++p) {
+                filas[k][p] = aleatorio(40);
+                columnas[k][p] = aleatorio(55);
+                pixelesPorCapa[k] += (p > 0 ? "," : "") + std::string("{\"fila\":") + std::to_string(filas[k][p]) +
+                                     ",\"columna\":" + std::to_string(columnas[k][p]) + ",\"color\":\"" +
+                                     colores[k] + "\"}";
+            }
+            texto += (k > 0 ? "," : "") + std::string("{\"id_capa\":") + std::to_string(idsCapas[k]) +
+                     ",\"pixeles\":[" + pixelesPorCapa[k] + "]}";
+        }
+        texto += "]";
+        for (int id = 1; id <= 3; ++id) {
+            for (int k = 0; k < 3; ++k) {
+                if (idsCapas[k] != id) continue;
+                for (int p = 0; p < 400; ++p) esperada.insertar(filas[k][p], columnas[k][p], colores[k]);
+            }
+        }
+        MatrizDispersa cargada;
+        cargada.cargarDesdeJson(texto);
+        c.verificar(mismasCeldas(cargada, esperada) && cargada.cantidadPixeles() == esperada.cantidadPixeles(),
+                    "la carga masiva deja las mismas " + std::to_string(esperada.cantidadPixeles()) +
+                    " celdas que insertar una por una (gana la capa de mayor id)");
+        c.verificar(revisarIntegridad(cargada).empty(), "los enlaces de la carga masiva son coherentes " +
+                                                        revisarIntegridad(cargada));
+
+        // Pintar encima (reemplazar = false) conserva lo que había y pisa solo lo que trae el JSON.
+        MatrizDispersa encima;
+        encima.insertar(0, 0, "#000000");
+        encima.insertar(100, 100, "#00FF00");
+        encima.cargarDesdeJson("[{\"id_capa\":1,\"pixeles\":[{\"fila\":0,\"columna\":0,\"color\":\"#FFFFFF\"},"
+                               "{\"fila\":5,\"columna\":7,\"color\":\"#FF0000\"}]}]",
+                               false);
+        c.verificar(encima.cantidadPixeles() == 3 && encima.obtenerColor(0, 0) == "#FFFFFF" &&
+                    encima.obtenerColor(100, 100) == "#00FF00" && encima.obtenerColor(5, 7) == "#FF0000" &&
+                    revisarIntegridad(encima).empty(),
+                    "pintar encima conserva los píxeles anteriores y pisa los repetidos");
+    }
+
+    void probarLienzoDe30Mb(Contador &c) {
+        std::cout << "\n-- Lienzo pesado (700 x 700, ~30 MB) --\n";
+        const std::string texto = lienzoPesado(700);
+        c.verificar(texto.size() >= 30u * 1000u * 1000u,
+                    "el JSON de prueba pesa " + std::to_string(texto.size() / (1024 * 1024)) + " MB");
+
+        const auto inicio = std::chrono::steady_clock::now();
+        MatrizDispersa matriz;
+        matriz.cargarDesdeJson(texto);
+        const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() -
+                                                                              inicio).count();
+        std::cout << "  Carga del lienzo de 30 MB: " << ms << " ms\n";
+        // Antes insertábamos uno por uno y tardaba más de 20 s; ahora debe ser cosa de segundos.
+        c.verificar(ms < 10000, "el lienzo de 30 MB se carga en menos de 10 s");
+        c.verificar(matriz.cantidadPixeles() == 700 * 700 && matriz.alto() == 700 && matriz.ancho() == 700 &&
+                    matriz.cantidadFilasConPixeles() == 700 && matriz.cantidadColumnasConPixeles() == 700,
+                    "quedan los 490000 píxeles en 700 filas y 700 columnas");
+        c.verificar(matriz.obtenerColor(699, 699) == "#FEFE00" && matriz.obtenerColor(0, 0) == "#000000",
+                    "las esquinas tienen el color del archivo");
+
+        // El dibujo de Graphviz pasa a la vista compacta: sin celdas vacías ni tooltips.
+        c.verificar(matriz.requiereDibujoCompacto(), "un lienzo de 700 x 700 usa la vista compacta de Graphviz");
+        const std::string dot = matriz.generarDot("Pesado");
+        c.verificar(dot.find("Vista compacta") != std::string::npos && dot.find("vacía") == std::string::npos &&
+                    dot.find("N699_699 [") != std::string::npos,
+                    "el DOT compacto trae solo los nodos reales");
+        MatrizDispersa pequena;
+        pequena.insertar(63, 63, "#000000");
+        MatrizDispersa justo;
+        justo.insertar(64, 63, "#000000");
+        c.verificar(!pequena.requiereDibujoCompacto() && justo.requiereDibujoCompacto(),
+                    "hasta 64 x 64 celdas dibujamos la cuadrícula completa");
+    }
+}
+
 void probarMatrizDispersa(Contador &contador) {
     std::cout << "\n===== Matriz Dispersa =====\n";
     probarMatrizVacia(contador);
@@ -317,4 +436,6 @@ void probarMatrizDispersa(Contador &contador) {
     probarJson(contador);
     probarLienzoPequeno(contador);
     probarLienzoGrande(contador);
+    probarCargaMasiva(contador);
+    probarLienzoDe30Mb(contador);
 }

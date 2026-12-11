@@ -2,6 +2,7 @@
 // hacemos peticiones HTTP reales con el cliente de cpp-httplib, igual que lo hará Angular.
 // Revisamos los códigos de estado, el formato de error, los tokens y el flujo completo de una obra.
 
+#include <chrono>
 #include <iostream>
 #include <string>
 #include <thread>
@@ -338,6 +339,74 @@ namespace {
                     !matriz.datos.value("rutaDot", "").empty(),
                     "el dueño genera el reporte de su lienzo con ?formato=json");
     }
+
+    // Cuerpo de "nueva obra" con un lienzo de lado x lado escrito con sangría, como un archivo real.
+    std::string cuerpoObraPesada(const std::string &nombre, int lado) {
+        std::string texto = "{\"nombre\": \"" + nombre + "\", \"lienzo\": [\n  {\n    \"id_capa\": 1,\n"
+                            "    \"pixeles\": [\n";
+        texto.reserve(static_cast<std::size_t>(lado) * lado * 64);
+        for (int f = 0; f < lado; ++f) {
+            for (int c = 0; c < lado; ++c) {
+                texto += "            {\"fila\": " + std::to_string(f) + ", \"columna\": " + std::to_string(c) +
+                         ", \"color\": \"" + ((f + c) % 2 == 0 ? "#1F77B4" : "#FF7F0E") + "\"}";
+                texto += (f == lado - 1 && c == lado - 1) ? "\n" : ",\n";
+            }
+        }
+        texto += "    ]\n  }\n]}";
+        return texto;
+    }
+
+    // Límite del tamaño de las peticiones: un lienzo de ~30 MB entra; más de 64 MB responde 413.
+    void probarLienzosPesados(Contador &c, ClienteApi &api, const std::string &tokenAna, int idAna) {
+        std::cout << "\n-- API: lienzos pesados y límite de 64 MB --\n";
+        const std::string rutaObras = "/api/artistas/" + std::to_string(idAna) + "/obras";
+        const std::string cuerpo = cuerpoObraPesada("Lienzo de calificación", 700);
+        c.verificar(cuerpo.size() >= 30u * 1000u * 1000u && cuerpo.size() < ServidorApi::TAMANO_MAXIMO_PETICION,
+                    "el cuerpo de prueba pesa " + std::to_string(cuerpo.size() / (1024 * 1024)) + " MB");
+        const auto inicio = std::chrono::steady_clock::now();
+        const Respuesta creada = api.enviar("POST", rutaObras, cuerpo, tokenAna);
+        const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() -
+                                                                              inicio).count();
+        std::cout << "  Crear la obra de 30 MB (subir, cargar y responder): " << ms << " ms\n";
+        c.verificar(creada.estado == 201 && creada.datos.value("pixeles", 0) == 700 * 700 &&
+                    creada.datos.value("alto", 0) == 700 && creada.datos.value("ancho", 0) == 700,
+                    "POST de un lienzo de ~30 MB crea la obra con sus 490000 píxeles");
+        const int idPesada = creada.datos.value("id", -1);
+
+        // Guardar (PUT) el mismo lienzo pesado también entra.
+        const std::size_t inicioLienzo = cuerpo.find('[');
+        const std::string soloLienzo = cuerpo.substr(inicioLienzo, cuerpo.size() - inicioLienzo - 1);
+        const Respuesta guardada = api.enviar("PUT", "/api/obras/" + std::to_string(idPesada) + "/pixeles",
+                                              soloLienzo, tokenAna);
+        c.verificar(guardada.estado == 200, "PUT /api/obras/:id/pixeles guarda el lienzo de ~30 MB");
+
+        // Más de 64 MB: cpp-httplib corta la petición y respondemos 413 con nuestro formato de error.
+        const std::string enorme = "{\"nombre\": \"Enorme\", \"relleno\": \"" +
+                                   std::string(ServidorApi::TAMANO_MAXIMO_PETICION, 'a') + "\"}";
+        const Respuesta rechazada = api.enviar("POST", rutaObras, enorme, tokenAna);
+        c.verificar(rechazada.esError(413, "PETICION_DEMASIADO_GRANDE") &&
+                    rechazada.datos.value("error", "").find("64 MB") != std::string::npos,
+                    "una petición de más de 64 MB responde 413 PETICION_DEMASIADO_GRANDE");
+
+        // Filas y columnas: el nuevo máximo es 1024.
+        c.verificar(api.post(rutaObras, {{"nombre", "Máxima"}, {"filas", 1024}, {"columnas", 1024}}, tokenAna).estado == 201,
+                    "una obra en blanco de 1024 x 1024 se puede crear");
+        c.verificar(api.post(rutaObras, {{"nombre", "Excesiva"}, {"filas", 1025}, {"columnas", 10}}, tokenAna)
+                        .esError(400, "DATOS_INVALIDOS"),
+                    "más de 1024 filas responde 400");
+
+        if (GeneradorGraphviz::graphvizDisponible()) {
+            // Un lienzo de 120 x 120 ya pasa a la vista compacta: Graphviz la dibuja como PNG dentro del SVG.
+            const Respuesta mediana = api.enviar("POST", rutaObras, cuerpoObraPesada("Mediana", 120), tokenAna);
+            const Respuesta reporte = api.get("/api/reportes/matriz/" + std::to_string(mediana.datos.value("id", -1)) +
+                                              "?formato=json", tokenAna);
+            const std::string svg = reporte.datos.value("svg", "");
+            c.verificar(reporte.estado == 200 && svg.find("<svg") != std::string::npos &&
+                        svg.find("data:image/png;base64,") != std::string::npos,
+                        "el reporte de un lienzo grande sale como SVG con la imagen PNG de Graphviz");
+            api.borrar("/api/obras/" + std::to_string(mediana.datos.value("id", -1)), tokenAna);
+        }
+    }
 }
 
 void probarServidorApi(Contador &contador) {
@@ -360,6 +429,7 @@ void probarServidorApi(Contador &contador) {
     probarUsuarios(contador, api, tokenAdmin, tokenAna);
     probarObras(contador, api, tokenAdmin, tokenAna, idAna);
     probarRecorridosYReportes(contador, api, tokenAdmin, tokenAna);
+    probarLienzosPesados(contador, api, tokenAna, idAna);
 
     servidor.detener();
     hilo.join();

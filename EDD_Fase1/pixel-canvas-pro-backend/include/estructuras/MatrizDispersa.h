@@ -122,7 +122,16 @@ public:
     // Generamos el código DOT de la cuadrícula completa: raíz, cabeceras de filas y columnas,
     // celdas coloreadas y también las celdas vacías (estas solo existen en el DOT, no en memoria).
     // Las flechas muestran los punteros reales de la estructura.
+    // Si el lienzo es grande (más de CELDAS_MAXIMAS_DIBUJO_DETALLADO celdas) generamos la vista
+    // compacta: solo los nodos que existen en memoria, sin las celdas vacías ni tooltips, y con las
+    // posiciones en puntos para dibujarla con "neato -n" (sin calcular acomodo). Ver
+    // requiereDibujoCompacto().
     std::string generarDot(const std::string &titulo = "Lienzo") const;
+
+    // Hasta 64 x 64 celdas dibujamos la cuadrícula completa; con más, Graphviz tarda minutos (o se
+    // cae) y el SVG pesa decenas de MB, así que usamos la vista compacta.
+    static constexpr long long CELDAS_MAXIMAS_DIBUJO_DETALLADO = 64LL * 64LL;
+    bool requiereDibujoCompacto() const;
 
     // Validamos y normalizamos un color: aceptamos "#RRGGBB" o "#RGB" y devolvemos "#RRGGBB" en
     // mayúsculas. Lanzamos std::invalid_argument si el formato no es válido.
@@ -143,6 +152,13 @@ private:
     static void eliminarCabecera(NodoCabecera *&lista, NodoCabecera *cabecera);
     // Liberamos una lista de cabeceras completa (sin tocar las celdas).
     static void liberarCabeceras(NodoCabecera *&lista);
+
+    // Carga masiva: con lienzos de cientos de miles de píxeles (archivos de ~30 MB) insertar uno por
+    // uno recorre las listas cada vez y tarda decenas de segundos. Ordenamos los píxeles por
+    // (fila, columna) y armamos la misma estructura enlazando siempre al final de cada lista.
+    struct PixelPendiente;
+    std::string generarDotCompacto(const std::string &titulo) const;
+    void construirDesdePendientes(PixelPendiente *pendientes, int cantidad);
 
     NodoCelda *buscarNodo(int fila, int columna) const;
     void intercambiar(MatrizDispersa &otra) noexcept;

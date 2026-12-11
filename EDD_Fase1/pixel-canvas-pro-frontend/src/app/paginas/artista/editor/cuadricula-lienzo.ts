@@ -8,7 +8,7 @@ export interface EventoTrazo {
   secundario: boolean;
 }
 
-// La cuadrícula del editor. Dibujamos en un <canvas> (un lienzo de 256 x 256 tendría 65 536 celdas,
+// La cuadrícula del editor. Dibujamos en un <canvas> (un lienzo de 1024 x 1024 tendría un millón de celdas,
 // demasiadas para el DOM) y traducimos el puntero a (fila, columna). La lógica de cada herramienta
 // vive en el editor; aquí solo avisamos qué celdas tocó el trazo.
 @Component({

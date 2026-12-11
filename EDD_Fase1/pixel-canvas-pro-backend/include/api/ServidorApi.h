@@ -25,6 +25,10 @@
 // ---------------------------------------------------------------------------------------------
 class ServidorApi {
 public:
+    // Tamaño máximo del cuerpo de una petición. Un lienzo JSON de ~30 MB debe entrar con holgura
+    // (Angular lo reenvía sin espacios, así que llega aún más liviano). Más grande respondemos 413.
+    static constexpr std::size_t TAMANO_MAXIMO_PETICION = 64 * 1024 * 1024;
+
     // Con puerto 0 pedimos al sistema operativo un puerto libre (lo usan las pruebas).
     ServidorApi(std::string host, int puerto);
 

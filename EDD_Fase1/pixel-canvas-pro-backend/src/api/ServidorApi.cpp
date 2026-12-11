@@ -252,6 +252,7 @@ namespace {
 
 ServidorApi::ServidorApi(std::string host, int puerto)
     : host(std::move(host)), puerto(puerto) {
+    servidor.set_payload_max_length(TAMANO_MAXIMO_PETICION);
     configurarCors();
     configurarErrores();
     registrarRutasSesion();
@@ -371,6 +372,10 @@ void ServidorApi::configurarErrores() {
         if (respuesta.status == 404) {
             mensaje = "No existe la ruta " + peticion.method + " " + peticion.path;
             tipo = "RUTA_NO_ENCONTRADA";
+        } else if (respuesta.status == 413) {
+            mensaje = "La petición pesa más de " + std::to_string(TAMANO_MAXIMO_PETICION / (1024 * 1024)) +
+                      " MB; revisamos que el archivo sea un lienzo";
+            tipo = "PETICION_DEMASIADO_GRANDE";
         }
         responderError(respuesta, respuesta.status, tipo, mensaje);
     });
