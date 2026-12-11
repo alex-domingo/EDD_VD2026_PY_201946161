@@ -73,8 +73,9 @@ public:
     static constexpr int ID_AUTOMATICO = -1;
     // Tamaño del lienzo en blanco cuando el artista no indica otro.
     static constexpr int TAMANO_LIENZO_PREDETERMINADO = 16;
-    // Límite de filas y columnas que aceptamos al crear un lienzo.
-    static constexpr int TAMANO_LIENZO_MAXIMO = 256;
+    // Límite de filas y columnas que aceptamos al crear un lienzo. Un JSON de ~30 MB llega a unos
+    // 700 x 700 píxeles, así que dejamos margen hasta 1024 x 1024.
+    static constexpr int TAMANO_LIENZO_MAXIMO = 1024;
 
     // Creamos el sistema con el administrador ya insertado en el BST.
     SistemaPixelCanvas();

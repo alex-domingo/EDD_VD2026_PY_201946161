@@ -230,8 +230,8 @@ namespace {
         c.verificar(lanza(TipoError::DatosInvalidos, [&] { sistema.crearObra(ana, "   "); }),
                     "una obra sin nombre lanza DatosInvalidos");
         c.verificar(lanza(TipoError::DatosInvalidos, [&] { sistema.crearObra(ana, "Cero", "", 0, 10); }) &&
-                    lanza(TipoError::DatosInvalidos, [&] { sistema.crearObra(ana, "Enorme", "", 10, 300); }),
-                    "el tamaño del lienzo debe estar entre 1 y 256");
+                    lanza(TipoError::DatosInvalidos, [&] { sistema.crearObra(ana, "Enorme", "", 10, 1025); }),
+                    "el tamaño del lienzo debe estar entre 1 y 1024");
         c.verificar(lanza(TipoError::SinPermiso, [&] { sistema.crearObra(ADMIN, "Del admin"); }),
                     "el administrador no crea obras");
         c.verificar(lanza(TipoError::NoEncontrado, [&] { sistema.crearObra(77, "Fantasma"); }),

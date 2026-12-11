@@ -7,6 +7,8 @@ import {
   lienzoDeEjemplo,
   mapaALienzo,
   normalizarColor,
+  PESO_MAXIMO_ARCHIVO_MB,
+  TAMANO_MAXIMO,
 } from './lienzo';
 
 describe('utilidades del lienzo', () => {
@@ -70,9 +72,26 @@ describe('utilidades del lienzo', () => {
     expect(() => leerLienzoJson('[{"id_capa":1,"pixeles":[{"fila":0,"columna":0,"color":"azul"}]}]')).toThrow(
       /#RRGGBB/,
     );
-    expect(() => leerLienzoJson('[{"id_capa":1,"pixeles":[{"fila":300,"columna":0,"color":"#000"}]}]')).toThrow(
-      /máximo es 256/,
+    expect(() => leerLienzoJson('[{"id_capa":1,"pixeles":[{"fila":1100,"columna":0,"color":"#000"}]}]')).toThrow(
+      /máximo es 1024/,
     );
+  });
+
+  it('acepta lienzos pesados (~30 MB, 700 x 700) dentro de los límites', () => {
+    expect(PESO_MAXIMO_ARCHIVO_MB).toBe(64);
+    expect(TAMANO_MAXIMO).toBe(1024);
+    const lado = 700;
+    const pixeles = [];
+    for (let fila = 0; fila < lado; fila++) {
+      for (let columna = 0; columna < lado; columna++) {
+        pixeles.push({ fila, columna, color: (fila + columna) % 2 === 0 ? '#1F77B4' : '#FF7F0E' });
+      }
+    }
+    const texto = JSON.stringify([{ id_capa: 1, pixeles }], null, 4);
+    expect(texto.length).toBeGreaterThan(30_000_000);
+    const lectura = leerLienzoJson(texto);
+    expect(lectura.mapa.size).toBe(lado * lado);
+    expect([lectura.alto, lectura.ancho]).toEqual([lado, lado]);
   });
 
   it('rellena solo la región conectada del mismo color', () => {

@@ -5,6 +5,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
   LecturaLienzo,
   MapaPixeles,
+  PESO_MAXIMO_ARCHIVO_MB,
   TAMANO_MAXIMO,
   TAMANO_PREDETERMINADO,
   leerLienzoJson,
@@ -172,8 +173,8 @@ export class NuevaObra {
   }
 
   private async leerArchivo(archivo: File): Promise<void> {
-    if (archivo.size > 5 * 1024 * 1024) {
-      this.notificaciones.error('El archivo pesa más de 5 MB; revisa que sea un lienzo.');
+    if (archivo.size > PESO_MAXIMO_ARCHIVO_MB * 1024 * 1024) {
+      this.notificaciones.error(`El archivo pesa más de ${PESO_MAXIMO_ARCHIVO_MB} MB; revisa que sea un lienzo.`);
       return;
     }
     this.textoJson.set(await archivo.text());

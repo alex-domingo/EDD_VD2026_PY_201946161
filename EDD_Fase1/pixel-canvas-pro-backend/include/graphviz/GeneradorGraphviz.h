@@ -32,6 +32,12 @@ public:
     // Es lo que usa SistemaPixelCanvas para los botones "Generar Gráfico".
     static ReporteGraphviz generarReporte(const std::string &codigoDot, const std::string &nombreBase);
 
+    // Para lienzos grandes: el DOT ya trae las posiciones en puntos y lo dibujamos con "neato -n"
+    // (no calcula acomodo) como PNG. Devolvemos un SVG que solo envuelve ese PNG, así el frontend lo
+    // muestra igual que los demás reportes; un SVG con cientos de miles de nodos pesaría decenas de MB
+    // y el navegador se trabaría al dibujarlo.
+    static ReporteGraphviz generarReporteImagen(const std::string &codigoDot, const std::string &nombreBase);
+
     // Leemos un archivo de texto completo (lo usamos para devolver el SVG por la API).
     static std::string leerArchivo(const std::string &ruta);
 

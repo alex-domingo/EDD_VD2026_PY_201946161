@@ -493,8 +493,12 @@ ReporteGraphviz SistemaPixelCanvas::reporteCarteras(int idAdministrador) const {
 
 ReporteGraphviz SistemaPixelCanvas::reporteLienzo(int idSolicitante, int idObra) const {
     const Obra &obra = exigirObraVisible(idSolicitante, idObra);
-    return GeneradorGraphviz::generarReporte(obra.lienzo->generarDot(obra.codigo() + " - " + obra.nombre),
-                                             nombreReporteLienzo(obra));
+    const std::string dot = obra.lienzo->generarDot(obra.codigo() + " - " + obra.nombre);
+    // Los lienzos grandes salen en la vista compacta y se dibujan como imagen (ver MatrizDispersa).
+    if (obra.lienzo->requiereDibujoCompacto()) {
+        return GeneradorGraphviz::generarReporteImagen(dot, nombreReporteLienzo(obra));
+    }
+    return GeneradorGraphviz::generarReporte(dot, nombreReporteLienzo(obra));
 }
 
 // =============================================================================================
