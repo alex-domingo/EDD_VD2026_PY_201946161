@@ -12,6 +12,7 @@
 #include "Pruebas.h"
 #include "api/GestorSesiones.h"
 #include "api/ServidorApi.h"
+#include "estructuras/TablaHash.h"
 #include "graphviz/GeneradorGraphviz.h"
 #include "servicios/EscenarioPrueba.h"
 
@@ -361,11 +362,13 @@ namespace {
         int usuarios = NodoUsuario::instanciasVivas();
         int nodosAvl = NodoAVL::instanciasVivas();
         int sesiones = NodoSesion::instanciasVivas();
+        int clientes = NodoCliente::instanciasVivas();
 
         bool operator==(const FotoMemoria &) const = default;
 
         int total() const {
-            return celdas + cabeceras + matrices + obras + nodosObra + artistas + usuarios + nodosAvl + sesiones;
+            return celdas + cabeceras + matrices + obras + nodosObra + artistas + usuarios + nodosAvl + sesiones +
+                   clientes;
         }
     };
 

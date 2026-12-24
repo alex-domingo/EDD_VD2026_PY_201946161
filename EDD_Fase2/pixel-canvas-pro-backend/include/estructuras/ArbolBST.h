@@ -6,6 +6,7 @@
 
 #include "estructuras/ContadorInstancias.h"
 #include "estructuras/Recorrido.h"
+#include "estructuras/ResultadoCarga.h"
 #include "modelos/Usuario.h"
 
 class ListaDeListas;
@@ -33,15 +34,6 @@ struct NodoUsuario : ContadorInstancias<NodoUsuario> {
     NodoUsuario *derecho = nullptr;
 
     explicit NodoUsuario(Usuario usuario);
-};
-
-// Resultado de la carga masiva: los contadores y el detalle en JSON para mostrarlo en la interfaz.
-struct ResultadoCarga {
-    int total = 0;
-    int insertados = 0;
-    int rechazados = 0;
-    // {"total": n, "insertados": n, "rechazados": [{"posicion", "id", "correo", "motivo"}, ...]}
-    std::string reporteJson;
 };
 
 class ArbolBST {

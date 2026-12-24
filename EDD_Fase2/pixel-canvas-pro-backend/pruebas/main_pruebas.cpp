@@ -28,6 +28,7 @@ int main() {
     probarSistemaPixelCanvas(contador);
     probarServidorApi(contador);
     probarClientesYSesiones(contador);
+    probarTablaHash(contador);
     probarIntegrales(contador);
     probarSinNodosVivos(contador);
 
