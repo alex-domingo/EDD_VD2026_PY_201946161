@@ -1,0 +1,95 @@
+<header class="encabezado-pagina">
+  <h1>Mi cuenta</h1>
+</header>
+
+@if (auth.usuario(); as usuario) {
+  <div class="distribucion">
+    <section class="tarjeta tarjeta-color fondo-azul ficha">
+      <div class="avatar pixel" aria-hidden="true">{{ iniciales() }}</div>
+      <h2 class="ficha-nombre">{{ usuario.nombre }}</h2>
+      <p class="ficha-correo">{{ usuario.correo }}</p>
+
+      <dl class="datos">
+        <div><dt class="pixel">ID</dt><dd class="pixel">{{ usuario.id }}</dd></div>
+        <div><dt class="pixel">Rol</dt><dd>{{ usuario.rolTexto }}</dd></div>
+        <div><dt class="pixel">Obras</dt><dd class="pixel">{{ usuario.totalObras ?? 0 }}</dd></div>
+        <div><dt class="pixel">Aprobadas</dt><dd class="pixel">{{ usuario.obrasAprobadas ?? 0 }}</dd></div>
+      </dl>
+
+      <div class="semaforo">
+        <div class="semaforo-cabecera">
+          <span class="pixel etiqueta">Semáforo</span>
+          <app-insignia-semaforo [semaforo]="usuario.semaforo" [aprobadas]="usuario.obrasAprobadas" />
+        </div>
+        <div class="progreso" aria-hidden="true">
+          @for (lleno of progreso().bloques; track $index) {
+            <i [class.lleno]="lleno"></i>
+          }
+        </div>
+        <p class="nota">
+          0-2 aprobadas amarillo, 3-5 azul, 6 o más verde.
+          @if (progreso().siguiente; as siguiente) {
+            Te falta(n) {{ progreso().faltan }} para {{ siguiente }}.
+          }
+        </p>
+      </div>
+    </section>
+
+    <div class="formularios">
+      <section class="tarjeta">
+        <h2 class="subtitulo">Datos personales</h2>
+        @if (errorDatos(); as mensaje) {
+          <p class="alerta alerta-error" role="alert">{{ mensaje }}</p>
+        }
+        <form [formGroup]="formDatos" (ngSubmit)="guardarDatos()" novalidate>
+          <label class="campo">
+            <span>Nombre</span>
+            <input type="text" formControlName="nombre" autocomplete="name" />
+            @if (formDatos.controls.nombre.touched && formDatos.controls.nombre.invalid) {
+              <small class="campo-error">Escribe tu nombre.</small>
+            }
+          </label>
+          <label class="campo">
+            <span>Correo</span>
+            <input type="email" formControlName="correo" autocomplete="email" />
+            @if (formDatos.controls.correo.touched && formDatos.controls.correo.invalid) {
+              <small class="campo-error">Escribe un correo válido.</small>
+            }
+          </label>
+          <p class="nota texto-tenue">Con el correo nuevo inicias sesión la próxima vez; tu sesión actual sigue abierta.</p>
+          <div class="acciones">
+            <button type="submit" class="boton boton-primario" [disabled]="guardandoDatos() || formDatos.pristine">
+              {{ guardandoDatos() ? 'Guardando…' : '▣ Guardar cambios' }}
+            </button>
+            <button type="button" class="boton" (click)="descartar()" [disabled]="formDatos.pristine">Descartar</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="tarjeta">
+        <h2 class="subtitulo">Cambiar contraseña</h2>
+        @if (errorClave(); as mensaje) {
+          <p class="alerta alerta-error" role="alert">{{ mensaje }}</p>
+        }
+        <form [formGroup]="formClave" (ngSubmit)="cambiarClave()" novalidate>
+          <label class="campo">
+            <span>Contraseña nueva</span>
+            <input type="password" formControlName="contrasena" autocomplete="new-password" />
+            @if (formClave.controls.contrasena.touched && formClave.controls.contrasena.invalid) {
+              <small class="campo-error">Usa al menos 4 caracteres.</small>
+            }
+          </label>
+          <label class="campo">
+            <span>Confirmar contraseña</span>
+            <input type="password" formControlName="confirmacion" autocomplete="new-password" />
+          </label>
+          <div class="acciones">
+            <button type="submit" class="boton boton-oscuro" [disabled]="guardandoClave()">
+              {{ guardandoClave() ? 'Cambiando…' : '⚿ Cambiar contraseña' }}
+            </button>
+          </div>
+        </form>
+      </section>
+    </div>
+  </div>
+}

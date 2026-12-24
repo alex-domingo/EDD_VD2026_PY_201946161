@@ -1,0 +1,135 @@
+{
+    "descripcion": "Escenario de la Fase 11: 12 artistas, 13 obras y 11 evaluaciones que provocan las cuatro rotaciones del AVL. Lo carga el backend con --datos-prueba y lo usan las pruebas integrales.",
+    "usuarios": "usuarios.json",
+    "obras": [
+        {
+            "clave": "V1",
+            "artista": 50,
+            "nombre": "Atardecer andino",
+            "lienzo": "lienzo_paisaje.json"
+        },
+        {
+            "clave": "V2",
+            "artista": 50,
+            "nombre": "Hongo del bosque",
+            "lienzo": "lienzo_hongo.json"
+        },
+        {
+            "clave": "V3",
+            "artista": 50,
+            "nombre": "Viaje a la luna",
+            "lienzo": "lienzo_cohete.json"
+        },
+        {
+            "clave": "V4",
+            "artista": 50,
+            "nombre": "Valle nevado",
+            "lienzo": "lienzo_paisaje.json"
+        },
+        {
+            "clave": "V5",
+            "artista": 50,
+            "nombre": "Hongo gigante",
+            "lienzo": "lienzo_hongo.json"
+        },
+        {
+            "clave": "V6",
+            "artista": 50,
+            "nombre": "Cohete nocturno",
+            "lienzo": "lienzo_cohete.json"
+        },
+        {
+            "clave": "M1",
+            "artista": 25,
+            "nombre": "Montañas al amanecer",
+            "lienzo": "lienzo_paisaje.json"
+        },
+        {
+            "clave": "M2",
+            "artista": 25,
+            "nombre": "Hongo rojo",
+            "lienzo": "lienzo_hongo.json"
+        },
+        {
+            "clave": "M3",
+            "artista": 25,
+            "nombre": "Despegue",
+            "lienzo": "lienzo_cohete.json"
+        },
+        {
+            "clave": "M4",
+            "artista": 25,
+            "nombre": "Paisaje apresurado",
+            "lienzo": "lienzo_paisaje.json"
+        },
+        {
+            "clave": "L1",
+            "artista": 75,
+            "nombre": "Cohete sin terminar",
+            "lienzo": "lienzo_cohete.json"
+        },
+        {
+            "clave": "L2",
+            "artista": 75,
+            "nombre": "Hongo saltarín",
+            "lienzo": "lienzo_hongo.json",
+            "enviar": true
+        },
+        {
+            "clave": "L3",
+            "artista": 75,
+            "nombre": "Boceto del valle",
+            "lienzo": "lienzo_paisaje.json"
+        }
+    ],
+    "evaluaciones": [
+        {
+            "obra": "V6",
+            "decision": "ACEPTADO"
+        },
+        {
+            "obra": "V5",
+            "decision": "ACEPTADO"
+        },
+        {
+            "obra": "V3",
+            "decision": "ACEPTADO",
+            "rotacion_esperada": "simple a la derecha (caso izquierda-izquierda)"
+        },
+        {
+            "obra": "M1",
+            "decision": "ACEPTADO"
+        },
+        {
+            "obra": "L1",
+            "decision": "RECHAZADO",
+            "rotacion_esperada": "simple a la izquierda (caso derecha-derecha)"
+        },
+        {
+            "obra": "V4",
+            "decision": "ACEPTADO"
+        },
+        {
+            "obra": "V2",
+            "decision": "ACEPTADO"
+        },
+        {
+            "obra": "V1",
+            "decision": "ACEPTADO"
+        },
+        {
+            "obra": "M3",
+            "decision": "ACEPTADO"
+        },
+        {
+            "obra": "M4",
+            "decision": "RECHAZADO",
+            "rotacion_esperada": "doble izquierda-derecha"
+        },
+        {
+            "obra": "M2",
+            "decision": "ACEPTADO",
+            "rotacion_esperada": "doble derecha-izquierda"
+        }
+    ]
+}

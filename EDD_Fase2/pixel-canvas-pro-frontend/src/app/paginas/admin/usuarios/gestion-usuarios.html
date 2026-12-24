@@ -1,0 +1,181 @@
+<header class="encabezado-pagina">
+  <div>
+    <h1>Gestión de usuarios</h1>
+    <p class="texto-tenue subtitulo">El Árbol de Artistas (BST) ordenado por id, con el semáforo de cada artista.</p>
+  </div>
+  <div class="acciones">
+    <button type="button" class="boton" (click)="cargar()" title="Volver a cargar los usuarios">↻</button>
+  </div>
+</header>
+
+@if (error(); as mensaje) {
+  <p class="alerta alerta-error" role="alert">{{ mensaje }}</p>
+}
+
+<div class="cuerpo">
+  <section class="columna">
+    <form class="busqueda" (submit)="$event.preventDefault(); buscar()">
+      <label class="campo buscar">
+        <span>Buscar</span>
+        <input type="search" placeholder="Id (180), correo o parte del nombre" [ngModel]="busqueda()"
+               (ngModelChange)="busqueda.set($event); encontrado.set(null); errorBusqueda.set(null)"
+               name="busqueda" />
+      </label>
+      <button type="submit" class="boton boton-primario" [disabled]="!busquedaValida() || buscando()"
+              title="Escribe un id o un correo para buscar en el BST">
+        {{ buscando() ? 'Buscando…' : '⌕ Buscar en el BST' }}
+      </button>
+      @if (busqueda() !== '') {
+        <button type="button" class="boton" (click)="limpiarBusqueda()">Limpiar</button>
+      }
+    </form>
+
+    @if (errorBusqueda(); as mensaje) {
+      <p class="alerta alerta-error" role="alert">{{ mensaje }}</p>
+    }
+    @if (encontrado(); as usuario) {
+      <div class="tarjeta tarjeta-color fondo-azul ficha">
+        <span class="ficha-id pixel">#{{ usuario.id }}</span>
+        <div class="ficha-datos">
+          <strong>{{ usuario.nombre }}</strong>
+          <span>{{ usuario.correo }} · {{ usuario.rolTexto }}</span>
+          <span class="pixel ficha-obras">
+            {{ usuario.obrasAprobadas ?? 'N/A' }} aprobada(s) de {{ usuario.totalObras ?? 'N/A' }}
+          </span>
+        </div>
+        <app-insignia-semaforo [semaforo]="usuario.semaforo" [aprobadas]="usuario.obrasAprobadas" />
+      </div>
+    }
+
+    @if (usuarios() === null) {
+      <p class="tarjeta pixel cargando">Cargando usuarios…</p>
+    } @else {
+      <p class="texto-tenue conteo pixel">{{ visibles().length }} de {{ usuarios()!.length }} usuario(s), en inorden</p>
+      <div class="tabla-contenedor">
+        <table class="tabla">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Nombre</th>
+              <th>Correo</th>
+              <th>Obras</th>
+              <th>Semáforo</th>
+              <th><span class="oculto">Acciones</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (usuario of visibles(); track usuario.id) {
+              <tr [class.resaltado]="encontrado()?.id === usuario.id">
+                <td class="pixel">{{ usuario.id }}</td>
+                <td>
+                  {{ usuario.nombre }}
+                  @if (usuario.rol === 'ADMIN') { <span class="insignia">Admin</span> }
+                </td>
+                <td class="correo">{{ usuario.correo }}</td>
+                <td class="pixel">
+                  {{ usuario.totalObras === null ? 'N/A' : usuario.obrasAprobadas + '/' + usuario.totalObras }}
+                </td>
+                <td><app-insignia-semaforo [semaforo]="usuario.semaforo" [aprobadas]="usuario.obrasAprobadas" /></td>
+                <td>
+                  @if (usuario.rol !== 'ADMIN') {
+                    <button type="button" class="boton boton-chico boton-peligro" (click)="eliminar(usuario)"
+                            [disabled]="ocupado() === usuario.id" [title]="'Eliminar a ' + usuario.nombre">✕</button>
+                  }
+                </td>
+              </tr>
+            } @empty {
+              <tr><td colspan="6" class="texto-tenue">Ningún usuario coincide con la búsqueda.</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+
+  <aside class="columna">
+    <section class="tarjeta">
+      <h2 class="titulo-tarjeta">Registrar usuario</h2>
+      <form class="formulario" [formGroup]="formRegistro" (ngSubmit)="registrar()">
+        <label class="campo">
+          <span>ID (opcional)</span>
+          <input formControlName="id" inputmode="numeric" placeholder="Vacío = el mayor + 1" />
+        </label>
+        <label class="campo">
+          <span>Nombre</span>
+          <input formControlName="nombre" autocomplete="off" />
+        </label>
+        <label class="campo">
+          <span>Correo</span>
+          <input formControlName="correo" type="email" autocomplete="off" />
+          @if (formRegistro.controls.correo.touched && formRegistro.controls.correo.invalid) {
+            <span class="campo-error">Escribe un correo válido.</span>
+          }
+        </label>
+        <label class="campo">
+          <span>Contraseña</span>
+          <input formControlName="contrasena" type="password" autocomplete="new-password" />
+        </label>
+        @if (errorRegistro(); as mensaje) {
+          <p class="alerta alerta-error" role="alert">{{ mensaje }}</p>
+        }
+        <button type="submit" class="boton boton-primario boton-bloque" [disabled]="registrando()">
+          {{ registrando() ? 'Registrando…' : '+ Registrar' }}
+        </button>
+      </form>
+    </section>
+
+    <section class="tarjeta">
+      <h2 class="titulo-tarjeta">Carga masiva</h2>
+      <p class="texto-tenue ayuda">Un archivo JSON con <code>[ {{ '{' }} id, nombre, correo, contrasena {{ '}' }} ]</code>. Cada registro se valida por separado.</p>
+
+      <label class="zona" [class.arrastrando]="arrastrando()" (dragover)="sobre($event)"
+             (dragleave)="arrastrando.set(false)" (drop)="soltar($event)">
+        <input type="file" accept=".json,application/json" (change)="elegirArchivo($event)" class="oculto" />
+        <span class="pixel">⇪ Arrastra el archivo o haz clic</span>
+      </label>
+      <button type="button" class="boton boton-chico ejemplo" (click)="usarEjemplo()">Usar ejemplo</button>
+
+      @if (lectura(); as lectura) {
+        <div class="archivo">
+          <span class="archivo-nombre">{{ nombreArchivo() }}</span>
+          @if (lectura.valido) {
+            <span class="pixel">{{ lectura.registros }} registro(s)</span>
+          } @else {
+            <p class="alerta alerta-error" role="alert">{{ lectura.error }}</p>
+          }
+          <div class="acciones">
+            <button type="button" class="boton boton-primario" (click)="enviarCarga()"
+                    [disabled]="!lectura.valido || cargando()">
+              {{ cargando() ? 'Cargando…' : 'Cargar usuarios' }}
+            </button>
+            <button type="button" class="boton" (click)="descartarArchivo()">Quitar</button>
+          </div>
+        </div>
+      }
+
+      @if (resultadoCarga(); as resultado) {
+        <div class="resultado">
+          <div class="resultado-cifras">
+            <span class="cifra fondo-morado"><b class="pixel">{{ resultado.total }}</b>leídos</span>
+            <span class="cifra fondo-verde"><b class="pixel">{{ resultado.insertados }}</b>insertados</span>
+            <span class="cifra fondo-rojo"><b class="pixel">{{ resultado.cantidadRechazados }}</b>rechazados</span>
+          </div>
+          @if (resultado.rechazados.length > 0) {
+            <table class="tabla tabla-chica">
+              <thead><tr><th>#</th><th>ID</th><th>Motivo</th></tr></thead>
+              <tbody>
+                @for (rechazo of resultado.rechazados; track rechazo.posicion) {
+                  <tr>
+                    <td class="pixel">{{ rechazo.posicion }}</td>
+                    <td class="pixel">{{ rechazo.id ?? '—' }}</td>
+                    <td>{{ rechazo.motivo }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          }
+        </div>
+      }
+    </section>
+  </aside>
+</div>

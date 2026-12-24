@@ -1,0 +1,71 @@
+.subtitulo { margin: var(--espacio-2) 0 0; font-weight: 500; }
+.filtros { margin-bottom: var(--espacio-4); }
+.filtro[data-color='blanco'] { background: var(--blanco); }
+
+.cuerpo {
+  display: grid;
+  grid-template-columns: 1fr minmax(15rem, 19rem);
+  gap: var(--espacio-4);
+  align-items: start;
+}
+
+.buscar { margin-bottom: var(--espacio-4); }
+.cargando { text-transform: uppercase; }
+
+.rejilla {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: var(--espacio-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.obra {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+  padding: var(--espacio-3);
+  border-top-width: 10px;
+}
+
+.obra[data-estado='BORRADOR'] { border-top-color: var(--gris); }
+.obra[data-estado='EN_REVISION'] { border-top-color: var(--amarillo); }
+.obra[data-estado='ACEPTADO'] { border-top-color: var(--verde); }
+.obra[data-estado='RECHAZADO'] { border-top-color: var(--rojo); }
+
+.obra-vista {
+  display: block;
+  width: 100%;
+  height: 11rem;
+  padding: var(--espacio-3);
+  border: 2px solid var(--negro);
+  background: var(--crema);
+  cursor: zoom-in;
+}
+
+.obra-vista:hover { background: #fff8d6; }
+.obra-fila { display: flex; align-items: center; justify-content: space-between; gap: var(--espacio-2); }
+.obra-nombre { margin: var(--espacio-2) 0 var(--espacio-1); font-size: 1.15rem; overflow-wrap: anywhere; }
+.obra-meta { margin: 0; color: var(--color-tenue); font-size: 0.8rem; }
+.obra-acciones { display: flex; flex-wrap: wrap; gap: var(--espacio-2); margin-top: auto; }
+
+/* Columna lateral con los nodos que entraron al AVL en esta visita. */
+.bitacora { position: sticky; top: var(--espacio-3); padding: var(--espacio-3); }
+.bitacora-titulo { margin: 0 0 var(--espacio-3); font-size: 1.05rem; }
+.bitacora-lista { display: grid; gap: var(--espacio-2); margin: 0; padding: 0; list-style: none; }
+.bitacora-lista li { display: grid; gap: var(--espacio-1); padding: var(--espacio-2); border: 2px solid var(--negro); background: var(--crema); }
+.bitacora-nombre { font-weight: 700; overflow-wrap: anywhere; }
+.bitacora-datos { font-size: 0.7rem; }
+
+.revision { display: grid; grid-template-columns: minmax(12rem, 22rem) 1fr; gap: var(--espacio-4); margin-bottom: var(--espacio-4); }
+.revision-lienzo { height: 20rem; padding: var(--espacio-3); border: 2px solid var(--negro); background: var(--crema); }
+.revision-datos { display: grid; grid-template-columns: auto 1fr; gap: var(--espacio-2) var(--espacio-3); align-content: start; margin: 0; }
+.revision-datos dt { font-family: var(--fuente-pixel); font-size: 0.8rem; text-transform: uppercase; }
+.revision-datos dd { margin: 0; font-weight: 500; }
+.revision-acciones { align-items: center; margin-bottom: var(--espacio-4); }
+
+@media (max-width: 900px) {
+  .cuerpo, .revision { grid-template-columns: 1fr; }
+  .bitacora { position: static; }
+}

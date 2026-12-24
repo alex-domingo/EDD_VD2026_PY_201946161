@@ -1,0 +1,142 @@
+<header class="encabezado-pagina">
+  <div>
+    <h1>Gestión de obras</h1>
+    <p class="texto-tenue subtitulo">Las carteras de la Lista de Listas. Cada obra que evaluamos entra a la Bitácora de Arte (AVL).</p>
+  </div>
+  <div class="acciones">
+    <a class="boton" routerLink="/admin/reportes" [queryParams]="{ ver: 'avl' }">◇ Ver bitácora AVL</a>
+    <button type="button" class="boton" (click)="cargar()" title="Volver a cargar las obras">↻</button>
+  </div>
+</header>
+
+@if (error(); as mensaje) {
+  <p class="alerta alerta-error" role="alert">{{ mensaje }}</p>
+}
+
+<div class="filtros" role="group" aria-label="Filtrar por estado">
+  @for (opcion of filtros; track opcion.valor) {
+    <button type="button" class="filtro" [attr.data-color]="opcion.color"
+            [class.elegido]="filtro() === opcion.valor" [attr.aria-pressed]="filtro() === opcion.valor"
+            (click)="filtro.set(opcion.valor)">
+      <span class="filtro-numero pixel">{{ conteo()[opcion.valor] }}</span>
+      <span class="filtro-texto">{{ opcion.texto }}</span>
+    </button>
+  }
+</div>
+
+<div class="cuerpo">
+  <div>
+    <label class="campo buscar">
+      <span>Buscar</span>
+      <input type="search" placeholder="Nombre, código (ART-001), artista o id del artista" [ngModel]="busqueda()"
+             (ngModelChange)="busqueda.set($event)" />
+    </label>
+
+    @if (obras() === null) {
+      <p class="tarjeta pixel cargando">Cargando las obras…</p>
+    } @else if (visibles().length === 0) {
+      <section class="tarjeta tarjeta-color fondo-amarillo estado-vacio">
+        <span class="marca-icono grande" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        @if (filtro() === 'EN_REVISION' && busqueda() === '') {
+          <p>No hay obras esperando evaluación. Cuando un artista envíe una obra aparecerá aquí.</p>
+        } @else {
+          <p>Ninguna obra coincide con el filtro.</p>
+        }
+        <button type="button" class="boton boton-oscuro" (click)="filtro.set('TODAS'); busqueda.set('')">Ver todas</button>
+      </section>
+    } @else {
+      <ul class="rejilla">
+        @for (obra of visibles(); track obra.id) {
+          <li class="tarjeta obra" [attr.data-estado]="obra.estado">
+            <button type="button" class="obra-vista" (click)="abrir(obra)" [title]="'Revisar ' + obra.nombre">
+              <app-miniatura-lienzo [mapa]="miniatura(obra.id)" [alto]="obra.alto" [ancho]="obra.ancho"
+                                    [etiqueta]="'Lienzo de ' + obra.nombre" />
+            </button>
+            <div>
+              <div class="obra-fila">
+                <span class="codigo pixel">{{ obra.codigo }}</span>
+                <app-insignia-estado [estado]="obra.estado" />
+              </div>
+              <h2 class="obra-nombre">{{ obra.nombre }}</h2>
+              <p class="obra-meta">por <strong>{{ obra.nombreArtista }}</strong> · ID {{ obra.idArtista }}</p>
+              <p class="obra-meta pixel">{{ obra.alto }}×{{ obra.ancho }} · {{ obra.pixeles }} px</p>
+            </div>
+            <div class="obra-acciones">
+              <button type="button" class="boton boton-chico" (click)="abrir(obra)">◉ Revisar</button>
+              @if (obra.estado === 'EN_REVISION') {
+                <button type="button" class="boton boton-chico fondo-verde" (click)="evaluar(obra, 'ACEPTADO')"
+                        [disabled]="ocupada() === obra.id">✓ Aceptar</button>
+                <button type="button" class="boton boton-chico boton-peligro" (click)="evaluar(obra, 'RECHAZADO')"
+                        [disabled]="ocupada() === obra.id">✕ Rechazar</button>
+              }
+            </div>
+          </li>
+        }
+      </ul>
+    }
+  </div>
+
+  <aside class="tarjeta bitacora">
+    <h2 class="bitacora-titulo">Evaluaciones recientes</h2>
+    @if (evaluaciones().length === 0) {
+      <p class="texto-tenue">Aquí vemos el nodo que entra al AVL con cada evaluación: su orden, su altura y su factor de equilibrio.</p>
+    } @else {
+      <ol class="bitacora-lista">
+        @for (evaluacion of evaluaciones(); track evaluacion.nodo.ordenEvaluacion) {
+          <li>
+            <div class="obra-fila">
+              <span class="codigo pixel">{{ evaluacion.obra.codigo }}</span>
+              <app-insignia-estado [estado]="evaluacion.obra.estado" />
+            </div>
+            <span class="bitacora-nombre">{{ evaluacion.obra.nombre }}</span>
+            <span class="pixel bitacora-datos">
+              #{{ evaluacion.nodo.ordenEvaluacion }} · altura {{ evaluacion.nodo.altura }} · FE {{ textoFactor(evaluacion.nodo.factorEquilibrio) }}
+            </span>
+          </li>
+        }
+      </ol>
+    }
+  </aside>
+</div>
+
+<dialog #ventana class="ventana ancha" (cancel)="$event.preventDefault(); cerrar()">
+  @if (obraAbierta(); as obra) {
+    <header class="ventana-cabecera">
+      <h2>{{ obra.codigo }} · {{ obra.nombre }}</h2>
+      <button type="button" class="boton boton-chico" (click)="cerrar()">Cerrar ✕</button>
+    </header>
+    <div class="ventana-cuerpo">
+      <div class="revision">
+        <div class="revision-lienzo">
+          <app-miniatura-lienzo [mapa]="miniatura(obra.id)" [alto]="obra.alto" [ancho]="obra.ancho"
+                                [etiqueta]="'Lienzo de ' + obra.nombre" />
+        </div>
+        <dl class="revision-datos">
+          <dt>Estado</dt><dd><app-insignia-estado [estado]="obra.estado" /></dd>
+          <dt>Artista</dt><dd>{{ obra.nombreArtista }} (ID {{ obra.idArtista }})</dd>
+          <dt>Tamaño</dt><dd class="pixel">{{ obra.alto }}×{{ obra.ancho }}</dd>
+          <dt>Píxeles</dt><dd class="pixel">{{ obra.pixeles }}</dd>
+        </dl>
+      </div>
+
+      <div class="acciones revision-acciones">
+        <button type="button" class="boton fondo-azul" (click)="verGrafico.set(!verGrafico())">
+          {{ verGrafico() ? 'Ocultar gráfico' : 'Generar Gráfico (Matriz Dispersa)' }}
+        </button>
+        @if (obra.estado === 'EN_REVISION') {
+          <button type="button" class="boton fondo-verde" (click)="evaluar(obra, 'ACEPTADO')"
+                  [disabled]="ocupada() === obra.id">✓ Aceptar</button>
+          <button type="button" class="boton boton-peligro" (click)="evaluar(obra, 'RECHAZADO')"
+                  [disabled]="ocupada() === obra.id">✕ Rechazar</button>
+        } @else {
+          <span class="texto-tenue">Solo se evalúan las obras en revisión.</span>
+        }
+      </div>
+
+      @if (verGrafico()) {
+        <app-visor-svg [solicitud]="solicitudGrafico()" [titulo]="'Matriz Dispersa de ' + obra.codigo"
+                       [nombreArchivo]="'reporte_lienzo_' + obra.codigo" />
+      }
+    </div>
+  }
+</dialog>

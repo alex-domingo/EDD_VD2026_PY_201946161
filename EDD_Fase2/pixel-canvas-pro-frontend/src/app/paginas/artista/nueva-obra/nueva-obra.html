@@ -1,0 +1,142 @@
+<header class="encabezado-pagina">
+  <div>
+    <h1>Nueva obra</h1>
+    <p class="texto-tenue subtitulo">La obra entra a tu cartera como Borrador con su propia Matriz Dispersa.</p>
+  </div>
+  <a class="boton" routerLink="/artista/galeria">← Mi galería</a>
+</header>
+
+<form class="distribucion" (ngSubmit)="crear()" novalidate>
+  <div class="columna-formulario">
+    <section class="tarjeta paso">
+      <h2 class="paso-titulo"><span class="paso-numero pixel">1</span> Nombre</h2>
+      <label class="campo">
+        <span>Nombre de la obra</span>
+        <input type="text" name="nombre" maxlength="60" placeholder="Atardecer de 8 bits" required
+               [ngModel]="nombre()" (ngModelChange)="nombre.set($event)" #campoNombre="ngModel" />
+        @if (campoNombre.touched && nombre().trim() === '') {
+          <small class="campo-error">Escribe un nombre para la obra.</small>
+        }
+      </label>
+    </section>
+
+    <section class="tarjeta paso">
+      <h2 class="paso-titulo"><span class="paso-numero pixel">2</span> Lienzo</h2>
+      <div class="origenes" role="radiogroup" aria-label="Cómo empezar">
+        <button type="button" class="origen" role="radio" [class.elegido]="origen() === 'blanco'"
+                [attr.aria-checked]="origen() === 'blanco'" (click)="elegirOrigen('blanco')">
+          <span class="origen-icono" aria-hidden="true">□</span>
+          <strong>En blanco</strong>
+          <span>Empiezas de cero y pintas en el editor.</span>
+        </button>
+        <button type="button" class="origen" role="radio" [class.elegido]="origen() === 'json'"
+                [attr.aria-checked]="origen() === 'json'" (click)="elegirOrigen('json')">
+          <span class="origen-icono" aria-hidden="true">⇪</span>
+          <strong>Importar JSON</strong>
+          <span>Cargas un archivo de capas con sus píxeles.</span>
+        </button>
+      </div>
+
+      @if (origen() === 'json') {
+        <div class="importar">
+          @if (nombreArchivo(); as archivo) {
+            <div class="archivo">
+              <span class="archivo-nombre pixel">▤ {{ archivo }}</span>
+              <button type="button" class="boton boton-chico" (click)="quitarArchivo()">Quitar</button>
+            </div>
+          } @else if (!pegarTexto()) {
+            <label class="zona-soltar" [class.encima]="arrastrando()"
+                   (dragover)="alArrastrar($event, true)" (dragleave)="alArrastrar($event, false)" (drop)="alSoltar($event)">
+              <input type="file" accept=".json,application/json" (change)="alElegirArchivo($event)" />
+              <span class="zona-icono pixel" aria-hidden="true">⇪</span>
+              <strong>Suelta aquí tu archivo .json</strong>
+              <span>o haz clic para buscarlo</span>
+            </label>
+          }
+
+          @if (pegarTexto() && !nombreArchivo()) {
+            <label class="campo">
+              <span>Contenido JSON</span>
+              <textarea name="textoJson" rows="9" spellcheck="false" class="codigo-json"
+                        placeholder='[ {"id_capa": 1, "pixeles": [ {"fila": 0, "columna": 2, "color": "#FF0000"} ]} ]'
+                        [ngModel]="textoJson()" (ngModelChange)="textoJson.set($event)"></textarea>
+            </label>
+          }
+
+          <div class="acciones">
+            @if (!nombreArchivo()) {
+              <button type="button" class="boton boton-chico" (click)="pegarTexto.set(!pegarTexto())">
+                {{ pegarTexto() ? '⇪ Subir un archivo' : '✎ Pegar el texto' }}
+              </button>
+            }
+            <button type="button" class="boton boton-chico fondo-rosa" (click)="usarEjemplo()">♥ Usar un ejemplo</button>
+          </div>
+
+          @if (errorJson(); as mensaje) {
+            <p class="alerta alerta-error" role="alert">{{ mensaje }}</p>
+          } @else if (lecturaValida(); as lectura) {
+            <ul class="datos-json pixel">
+              <li><strong>{{ lectura.capas }}</strong> capa(s)</li>
+              <li><strong>{{ lectura.pixelesArchivo }}</strong> píxel(es) en el archivo</li>
+              <li><strong>{{ lectura.mapa.size }}</strong> tras aplicar capas</li>
+              <li><strong>{{ lectura.alto }}×{{ lectura.ancho }}</strong> ocupado</li>
+            </ul>
+          }
+        </div>
+      }
+    </section>
+
+    <section class="tarjeta paso">
+      <h2 class="paso-titulo"><span class="paso-numero pixel">3</span> Tamaño</h2>
+      <div class="tamanos" role="radiogroup" aria-label="Tamaño del lienzo">
+        @if (origen() === 'json') {
+          <button type="button" class="boton boton-chico" [class.elegido]="tamano() === 'ajustado'"
+                  (click)="tamano.set('ajustado')">Ajustado al JSON</button>
+        }
+        @for (lado of ['8', '16', '32', '64']; track lado) {
+          <button type="button" class="boton boton-chico" [class.elegido]="tamano() === lado"
+                  (click)="tamano.set($any(lado))">{{ lado }}×{{ lado }}</button>
+        }
+        <button type="button" class="boton boton-chico" [class.elegido]="tamano() === 'personalizado'"
+                (click)="tamano.set('personalizado')">Personalizado</button>
+      </div>
+      @if (tamano() === 'personalizado') {
+        <div class="medidas">
+          <label class="campo">
+            <span>Filas (alto)</span>
+            <input type="number" name="filas" min="1" [max]="maximo" [ngModel]="filas()" (ngModelChange)="filas.set($event)" />
+          </label>
+          <span class="por pixel">×</span>
+          <label class="campo">
+            <span>Columnas (ancho)</span>
+            <input type="number" name="columnas" min="1" [max]="maximo" [ngModel]="columnas()"
+                   (ngModelChange)="columnas.set($event)" />
+          </label>
+        </div>
+      }
+      @if (tamanoInvalido()) {
+        <p class="campo-error">Usa entre 1 y {{ maximo }} filas y columnas.</p>
+      }
+      <p class="texto-tenue nota">
+        El tamaño es un mínimo: si el JSON pinta más lejos, el lienzo crece para que quepa todo.
+      </p>
+    </section>
+  </div>
+
+  <aside class="tarjeta tarjeta-color fondo-amarillo vista-previa">
+    <h2 class="paso-titulo">Vista previa</h2>
+    <div class="vista">
+      <app-miniatura-lienzo
+        [mapa]="origen() === 'json' ? (lecturaValida()?.mapa ?? lienzoVacio) : lienzoVacio"
+        [alto]="tamanoFinal().alto" [ancho]="tamanoFinal().ancho" etiqueta="Vista previa del lienzo nuevo" />
+    </div>
+    <p class="pixel medida">{{ tamanoFinal().alto }} × {{ tamanoFinal().ancho }}</p>
+
+    @if (error(); as mensaje) {
+      <p class="alerta alerta-error" role="alert">{{ mensaje }}</p>
+    }
+    <button type="submit" class="boton boton-oscuro boton-bloque" [disabled]="!puedeCrear()">
+      {{ enviando() ? 'Creando…' : '▶ Crear y abrir el editor' }}
+    </button>
+  </aside>
+</form>

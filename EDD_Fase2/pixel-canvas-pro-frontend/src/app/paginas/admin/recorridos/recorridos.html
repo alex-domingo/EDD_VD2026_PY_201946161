@@ -1,0 +1,103 @@
+<header class="encabezado-pagina">
+  <div>
+    <h1>Recorridos</h1>
+    <p class="texto-tenue subtitulo">Elegimos un árbol y un orden; la tabla muestra los nodos en el orden en que se visitan.</p>
+  </div>
+  <div class="acciones">
+    <button type="button" class="boton" (click)="recorrer()" title="Volver a recorrer">↻</button>
+  </div>
+</header>
+
+<div class="controles">
+  <fieldset class="grupo">
+    <legend class="pixel">Árbol</legend>
+    @for (opcion of estructuras; track opcion.valor) {
+      <button type="button" class="boton opcion" [class.elegido]="estructura() === opcion.valor"
+              [attr.aria-pressed]="estructura() === opcion.valor" (click)="estructura.set(opcion.valor)">
+        {{ opcion.texto }}<small class="pixel">{{ opcion.detalle }}</small>
+      </button>
+    }
+  </fieldset>
+  <fieldset class="grupo">
+    <legend class="pixel">Orden</legend>
+    @for (opcion of tipos; track opcion.valor) {
+      <button type="button" class="boton opcion" [class.elegido]="tipo() === opcion.valor"
+              [attr.aria-pressed]="tipo() === opcion.valor" (click)="tipo.set(opcion.valor)">
+        {{ opcion.texto }}<small class="pixel">{{ opcion.orden }}</small>
+      </button>
+    }
+  </fieldset>
+</div>
+
+@if (error(); as mensaje) {
+  <p class="alerta alerta-error" role="alert">{{ mensaje }}</p>
+}
+
+<section class="tarjeta tarjeta-color fondo-amarillo secuencia" aria-live="polite">
+  <span class="pixel secuencia-titulo">{{ ordenActual().texto }} · {{ secuencia().length }} nodo(s)</span>
+  @if (secuencia().length === 0 && !cargando()) {
+    <p class="secuencia-vacia">
+      {{ estructura() === 'avl' ? 'La bitácora está vacía: todavía no evaluamos ninguna obra.' : 'El árbol está vacío.' }}
+    </p>
+  } @else {
+    <ol class="secuencia-lista" [class.cargando]="cargando()">
+      @for (paso of secuencia(); track $index) {
+        <li class="pixel">{{ paso }}</li>
+      }
+    </ol>
+  }
+</section>
+
+<div class="tabla-contenedor" [class.cargando]="cargando()">
+  @if (estructura() === 'bst') {
+    <table class="tabla">
+      <thead>
+        <tr><th>#</th><th>ID</th><th>Nombre</th><th>Correo</th><th>Rol</th><th>Obras</th><th>Semáforo</th></tr>
+      </thead>
+      <tbody>
+        @for (fila of filasBst() ?? []; track fila.id) {
+          <tr>
+            <td class="pixel">{{ fila.posicion }}</td>
+            <td class="pixel">{{ fila.id }}</td>
+            <td>{{ fila.nombre }}</td>
+            <td class="correo">{{ fila.correo }}</td>
+            <td>{{ fila.rolTexto }}</td>
+            <td class="pixel">{{ fila.totalObras === null ? 'N/A' : fila.obrasAprobadas + '/' + fila.totalObras }}</td>
+            <td><app-insignia-semaforo [semaforo]="fila.semaforo" [aprobadas]="fila.obrasAprobadas" /></td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  } @else {
+    <table class="tabla">
+      <thead>
+        <tr><th>#</th><th>Código</th><th>Nombre</th><th>Estado</th><th>Artista</th><th>Evaluación</th><th>Altura</th><th>FE</th></tr>
+      </thead>
+      <tbody>
+        @for (fila of filasAvl() ?? []; track fila.id) {
+          <tr>
+            <td class="pixel">{{ fila.posicion }}</td>
+            <td><span class="codigo pixel">{{ fila.codigo }}</span></td>
+            <td>{{ fila.nombre }}</td>
+            <td><app-insignia-estado [estado]="fila.estado" /></td>
+            <td class="pixel">{{ fila.idArtista }}</td>
+            <td class="pixel">#{{ fila.ordenEvaluacion }}</td>
+            <td class="pixel">{{ fila.altura }}</td>
+            <td class="pixel">{{ textoFactor(fila.factorEquilibrio) }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</div>
+
+<div class="arbol">
+  <button type="button" class="boton fondo-azul" (click)="verArbol.set(!verArbol())">
+    {{ verArbol() ? 'Ocultar el árbol' : 'Ver el árbol (Graphviz)' }}
+  </button>
+  @if (verArbol()) {
+    <app-visor-svg [solicitud]="solicitudArbol()"
+                   [titulo]="estructura() === 'bst' ? 'Árbol de Artistas (BST)' : 'Bitácora de Arte (AVL)'"
+                   [nombreArchivo]="'reporte_' + estructura()" />
+  }
+</div>

@@ -30,6 +30,7 @@ _deps/
 
 # Reportes que generamos en tiempo de ejecución con Graphviz
 EDD_Fase1/pixel-canvas-pro-backend/reportes/
+EDD_Fase2/pixel-canvas-pro-backend/reportes/
 
 # ---------------------------------------------------------------
 # Frontend Angular (Node + Angular CLI)
