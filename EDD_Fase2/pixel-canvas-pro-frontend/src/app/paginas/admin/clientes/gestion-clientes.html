@@ -1,0 +1,157 @@
+<header class="encabezado-pagina">
+  <div>
+    <h1>Gestión de clientes</h1>
+    <p class="texto-tenue subtitulo">La Tabla Hash con encadenamiento separado: cada cliente cae en una casilla según su DPI.</p>
+  </div>
+  <div class="acciones">
+    <button type="button" class="boton" (click)="refrescar()" title="Volver a cargar los clientes">↻</button>
+  </div>
+</header>
+
+@if (error(); as mensaje) {
+  <p class="alerta alerta-error" role="alert">{{ mensaje }}</p>
+}
+
+@if (metricas(); as m) {
+  <section class="metricas" aria-label="Métricas de la Tabla Hash">
+    <div class="metrica fondo-morado"><b class="pixel">{{ m.cantidad }}</b>clientes (N)</div>
+    <div class="metrica fondo-azul"><b class="pixel">{{ m.capacidad }}</b>casillas (M)</div>
+    <div class="metrica fondo-verde" [title]="'La tabla crece cuando el factor pasa de ' + m.factorCargaMaximo">
+      <b class="pixel">{{ m.factorCarga.toFixed(2) }}</b>factor de carga <span class="minuscula">(α)</span>
+    </div>
+    <div class="metrica fondo-amarillo"><b class="pixel">{{ m.colisiones }}</b>colisiones</div>
+    <div class="metrica fondo-rosa"><b class="pixel">{{ m.casillasOcupadas }}/{{ m.capacidad }}</b>casillas ocupadas</div>
+    <div class="metrica"><b class="pixel">{{ m.cadenaMasLarga }}</b>cadena más larga</div>
+    <div class="metrica fondo-rojo"><b class="pixel">{{ m.bloqueados }}</b>bloqueados</div>
+  </section>
+
+  <section class="tarjeta distribucion">
+    <h2 class="titulo-tarjeta">Distribución de claves</h2>
+    <p class="texto-tenue ayuda">Un bloque por cliente en cada casilla; dos o más bloques son una colisión.</p>
+    <ol class="casillas">
+      @for (casilla of casillas(); track casilla.casilla) {
+        <li [title]="'Casilla ' + casilla.casilla + ': ' + casilla.cantidad + ' cliente(s)'">
+          <span class="torre" aria-hidden="true">
+            @for (bloque of casilla.bloques; track bloque) { <i [class.colision]="bloque > 0"></i> }
+          </span>
+          <span class="pixel casilla-numero">{{ casilla.casilla }}</span>
+          <span class="oculto">{{ casilla.cantidad }} cliente(s)</span>
+        </li>
+      }
+    </ol>
+  </section>
+}
+
+<div class="cuerpo">
+  <section class="columna">
+    <label class="campo">
+      <span>Buscar</span>
+      <input type="search" placeholder="DPI o parte del nombre" [ngModel]="busqueda()"
+             (ngModelChange)="busqueda.set($event)" name="busqueda" />
+    </label>
+
+    @if (clientes(); as lista) {
+      <p class="texto-tenue conteo pixel">{{ visibles().length }} de {{ lista.length }} cliente(s), por casilla</p>
+      <div class="tabla-contenedor">
+        <table class="tabla">
+          <thead>
+            <tr>
+              <th>Casilla</th>
+              <th>DPI</th>
+              <th>Nombre</th>
+              <th>Estado</th>
+              <th><span class="oculto">Acciones</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (cliente of visibles(); track cliente.dpi) {
+              <tr>
+                <td class="pixel">{{ cliente.casilla }}</td>
+                <td class="pixel">{{ cliente.dpi }}</td>
+                <td>{{ cliente.nombre }}</td>
+                <td>
+                  <span class="insignia" [class]="cliente.bloqueado ? 'cuenta-bloqueada' : 'cuenta-activa'">
+                    {{ cliente.bloqueado ? 'Bloqueado' : 'Activo' }}
+                  </span>
+                </td>
+                <td>
+                  @if (cliente.bloqueado) {
+                    <button type="button" class="boton boton-chico" (click)="desbloquear(cliente)"
+                            [disabled]="ocupado() === cliente.dpi">Desbloquear</button>
+                  } @else {
+                    <button type="button" class="boton boton-chico boton-peligro" (click)="bloquear(cliente)"
+                            [disabled]="ocupado() === cliente.dpi">Bloquear</button>
+                  }
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="5" class="texto-tenue">
+                  {{ lista.length === 0 ? 'Todavía no hay clientes; los agregamos con la carga masiva.' : 'Ningún cliente coincide con la búsqueda.' }}
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <p class="tarjeta pixel cargando">Cargando clientes…</p>
+    }
+  </section>
+
+  <aside class="columna">
+    <section class="tarjeta">
+      <h2 class="titulo-tarjeta">Carga masiva</h2>
+      <p class="texto-tenue ayuda">Un archivo JSON con <code>[ {{ '{' }} dpi, nombre, password {{ '}' }} ]</code>. El DPI va entre comillas y tiene 13 dígitos.</p>
+
+      <app-zona-archivo acepta=".json,application/json" (archivo)="leerArchivo($event)" />
+      <button type="button" class="boton boton-chico ejemplo" (click)="usarEjemplo()">Usar ejemplo</button>
+
+      @if (lectura(); as lectura) {
+        <div class="archivo">
+          <span class="archivo-nombre">{{ nombreArchivo() }}</span>
+          @if (lectura.valido) {
+            <span class="pixel">{{ lectura.registros }} registro(s)</span>
+          } @else {
+            <p class="alerta alerta-error" role="alert">{{ lectura.error }}</p>
+          }
+          <div class="acciones">
+            <button type="button" class="boton boton-primario" (click)="enviarCarga()"
+                    [disabled]="!lectura.valido || cargando()">
+              {{ cargando() ? 'Cargando…' : 'Cargar clientes' }}
+            </button>
+            <button type="button" class="boton" (click)="descartarArchivo()" [disabled]="cargando()">Quitar</button>
+          </div>
+        </div>
+      }
+
+      @if (resultadoCarga(); as resultado) {
+        <div class="resultado">
+          <div class="resultado-cifras">
+            <span class="cifra fondo-morado"><b class="pixel">{{ resultado.total }}</b>leídos</span>
+            <span class="cifra fondo-verde"><b class="pixel">{{ resultado.insertados }}</b>insertados</span>
+            <span class="cifra fondo-rojo"><b class="pixel">{{ resultado.cantidadRechazados }}</b>rechazados</span>
+          </div>
+          @if (resultado.rechazados.length > 0) {
+            <div class="tabla-contenedor">
+              <table class="tabla tabla-chica">
+                <thead><tr><th>#</th><th>DPI</th><th>Motivo</th></tr></thead>
+                <tbody>
+                  @for (rechazo of resultado.rechazados; track rechazo.posicion) {
+                    <tr>
+                      <td class="pixel">{{ rechazo.posicion }}</td>
+                      <td class="correo">{{ textoDpi(rechazo.dpi) }}</td>
+                      <td class="correo">{{ rechazo.motivo }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        </div>
+      }
+    </section>
+  </aside>
+</div>
+
+<app-visor-svg class="grafico" [solicitud]="solicitud()" titulo="Tabla Hash de clientes" nombreArchivo="reporte_tabla-hash" />

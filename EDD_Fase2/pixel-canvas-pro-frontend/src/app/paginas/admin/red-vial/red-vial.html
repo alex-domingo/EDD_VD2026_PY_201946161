@@ -1,0 +1,144 @@
+<header class="encabezado-pagina">
+  <div>
+    <h1>Red vial</h1>
+    <p class="texto-tenue subtitulo">El Grafo Dirigido de departamentos. Cada ruta va en un solo sentido: la vuelta se registra aparte.</p>
+  </div>
+  <div class="acciones">
+    <button type="button" class="boton" (click)="refrescar()" title="Volver a cargar la red">↻</button>
+  </div>
+</header>
+
+@if (error(); as mensaje) {
+  <p class="alerta alerta-error" role="alert">{{ mensaje }}</p>
+}
+
+<div class="cuerpo">
+  <section class="columna">
+    <app-visor-svg [solicitud]="solicitud()" titulo="Red vial (Grafo Dirigido)" nombreArchivo="reporte_red-vial" />
+
+    @if (departamentos(); as lista) {
+      <section class="tarjeta">
+        <h2 class="titulo-tarjeta">Departamentos ({{ lista.length }})</h2>
+        @if (lista.length === 0) {
+          <p class="texto-tenue ayuda">La red está vacía. Los departamentos aparecen al cargar o registrar rutas.</p>
+        } @else {
+          <ul class="departamentos">
+            @for (departamento of lista; track departamento) { <li class="insignia">{{ departamento }}</li> }
+          </ul>
+        }
+      </section>
+    }
+  </section>
+
+  <aside class="columna">
+    <section class="tarjeta">
+      <h2 class="titulo-tarjeta">Carga masiva</h2>
+      <p class="texto-tenue ayuda">Un archivo .txt con una ruta por línea: <code>origen, destino, distancia</code> en km. Si la ruta ya existe, cambia su distancia.</p>
+
+      <app-zona-archivo acepta=".txt,text/plain" (archivo)="leerArchivo($event)" />
+      <button type="button" class="boton boton-chico ejemplo" (click)="usarEjemplo()">Usar ejemplo</button>
+
+      @if (lectura(); as lectura) {
+        <div class="archivo">
+          <span class="archivo-nombre">{{ nombreArchivo() }}</span>
+          @if (lectura.valido) {
+            <span class="pixel">{{ lectura.lineas }} línea(s)</span>
+          } @else {
+            <p class="alerta alerta-error" role="alert">{{ lectura.error }}</p>
+          }
+          <div class="acciones">
+            <button type="button" class="boton boton-primario" (click)="enviarCarga()"
+                    [disabled]="!lectura.valido || cargando()">
+              {{ cargando() ? 'Cargando…' : 'Cargar rutas' }}
+            </button>
+            <button type="button" class="boton" (click)="descartarArchivo()" [disabled]="cargando()">Quitar</button>
+          </div>
+        </div>
+      }
+
+      @if (resultadoCarga(); as resultado) {
+        <div class="resultado">
+          <div class="resultado-cifras">
+            <span class="cifra fondo-morado"><b class="pixel">{{ resultado.total }}</b>leídas</span>
+            <span class="cifra fondo-verde"><b class="pixel">{{ resultado.insertados }}</b>nuevas</span>
+            <span class="cifra fondo-azul"><b class="pixel">{{ resultado.actualizados }}</b>actualizadas</span>
+            <span class="cifra fondo-rojo"><b class="pixel">{{ resultado.cantidadRechazados }}</b>rechazadas</span>
+          </div>
+          @if (resultado.rechazados.length > 0) {
+            <div class="tabla-contenedor">
+              <table class="tabla tabla-chica">
+                <thead><tr><th>Línea</th><th>Motivo</th></tr></thead>
+                <tbody>
+                  @for (rechazo of resultado.rechazados; track rechazo.linea) {
+                    <tr>
+                      <td class="pixel">{{ rechazo.linea }}</td>
+                      <td class="correo"><code>{{ rechazo.texto }}</code><br />{{ rechazo.motivo }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        </div>
+      }
+    </section>
+
+    <section class="tarjeta">
+      <h2 class="titulo-tarjeta">Registrar ruta</h2>
+      <form class="formulario" [formGroup]="formRuta" (ngSubmit)="registrar()">
+        <label class="campo">
+          <span>Origen</span>
+          <select formControlName="origen" (change)="proponerDistancia()">
+            <option value="" disabled>Elige un departamento</option>
+            @for (opcion of opciones(); track opcion.nombre) {
+              <option [value]="opcion.nombre" [disabled]="opcion.nombre === destino()">{{ opcion.nombre }}</option>
+            }
+            @if (otros().length > 0) {
+              <optgroup label="Otros nombres en la red">
+                @for (nombre of otros(); track nombre) {
+                  <option [value]="nombre" [disabled]="nombre === destino()">{{ nombre }}</option>
+                }
+              </optgroup>
+            }
+          </select>
+        </label>
+        <label class="campo">
+          <span>Destino</span>
+          <select formControlName="destino" (change)="proponerDistancia()">
+            <option value="" disabled>Elige un departamento</option>
+            @for (opcion of opciones(); track opcion.nombre) {
+              <option [value]="opcion.nombre" [disabled]="opcion.nombre === origen()">
+                {{ opcion.nombre }}{{ opcion.km === null ? '' : ' · ' + opcion.km + ' km' }}
+              </option>
+            }
+            @if (otros().length > 0) {
+              <optgroup label="Otros nombres en la red">
+                @for (nombre of otros(); track nombre) {
+                  <option [value]="nombre" [disabled]="nombre === origen()">{{ nombre }}</option>
+                }
+              </optgroup>
+            }
+          </select>
+        </label>
+        <label class="campo">
+          <span>Distancia (km)</span>
+          <input formControlName="distancia" inputmode="decimal" autocomplete="off" />
+        </label>
+        @if (real(); as km) {
+          <p class="distancia-real" aria-live="polite">
+            Distancia real por carretera: <strong>{{ km }} km</strong> aprox.
+            @if (formRuta.controls.distancia.value !== km.toString()) {
+              <button type="button" class="boton boton-chico" (click)="proponerDistancia()">Usar esta</button>
+            }
+          </p>
+        }
+        @if (errorRegistro(); as mensaje) {
+          <p class="alerta alerta-error" role="alert">{{ mensaje }}</p>
+        }
+        <button type="submit" class="boton boton-primario boton-bloque" [disabled]="registrando()">
+          {{ registrando() ? 'Registrando…' : '+ Registrar' }}
+        </button>
+      </form>
+    </section>
+  </aside>
+</div>

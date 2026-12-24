@@ -13,7 +13,7 @@ servicios usan rutas relativas y no dependemos de CORS durante el desarrollo.
 
 ## Pruebas
 
-`npm test -- --watch=false` corre las 40 pruebas unitarias con Vitest (sesión, interceptores, guards, utilidades y pantallas).
+`npm test -- --watch=false` corre las 54 pruebas unitarias con Vitest (sesión, interceptores, guards, utilidades y pantallas).
 
 ## Estructura
 
@@ -21,12 +21,12 @@ servicios usan rutas relativas y no dependemos de CORS durante el desarrollo.
 src/app/
   core/
     configuracion.ts      URL de la API y clave de la sesión en localStorage
-    modelos/              Interfaces iguales al JSON de la API (Usuario, Obra, Lienzo, Bitácora, reportes, errores)
-    servicios/            AuthService, UsuariosService, ObrasService, ReportesService
+    modelos/              Interfaces iguales al JSON de la API (Usuario, Cliente, Obra, Lienzo, Bitácora, red vial, Marketplace, reportes, errores)
+    servicios/            AuthService, UsuariosService, ClientesService, ObrasService, MarketplaceService, RedVialService, ReportesService
     interceptores/        token (Authorization: Bearer) y errores ({ error, tipo } -> ErrorApi)
     guards/               artistaGuard, adminGuard e invitadoGuard
   layout/                 Diseño común: barra superior, menú lateral por rol y estado de la API
-  compartido/             Visor de SVG de Graphviz, insignias de semáforo y estado, utilidades
+  compartido/             Visor de SVG de Graphviz, insignias de semáforo y estado, zona para subir archivos, utilidades
   paginas/                Login/registro, pantallas del artista, panel del administrador y 404
 ```
 

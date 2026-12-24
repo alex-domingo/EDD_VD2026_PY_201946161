@@ -3,6 +3,9 @@ import { Lienzo } from './lienzo';
 // Ciclo de vida: BORRADOR -> EN_REVISION -> ACEPTADO o RECHAZADO. Una obra no se vuelve a evaluar.
 export type EstadoObra = 'BORRADOR' | 'EN_REVISION' | 'ACEPTADO' | 'RECHAZADO';
 
+// Situación comercial, aparte del estado de revisión: una obra vendida sigue estando ACEPTADA.
+export type SituacionComercial = 'SIN_PUBLICAR' | 'EN_VENTA' | 'VENDIDA' | 'RETIRADA';
+
 // Resumen de una obra, como sale en la galería y en las listas del administrador.
 export interface ResumenObra {
   id: number;
@@ -16,6 +19,13 @@ export interface ResumenObra {
   pixeles: number;
   alto: number;
   ancho: number;
+  situacion: SituacionComercial;
+  situacionTexto: string;
+  // null mientras la obra no se publique.
+  precioCentavos: number | null;
+  // El precio con formato, listo para mostrar: Q125.50.
+  precioTexto: string | null;
+  departamentoOrigen: string | null;
 }
 
 // Detalle de GET /api/obras/{id}: el resumen más el lienzo en capas.

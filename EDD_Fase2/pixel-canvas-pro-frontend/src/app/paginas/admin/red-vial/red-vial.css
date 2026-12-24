@@ -1,0 +1,5 @@
+/* Lo que la red vial agrega a los estilos de la gestión de usuarios. */
+.departamentos { display: flex; flex-wrap: wrap; gap: var(--espacio-2); margin: 0; padding: 0; list-style: none; }
+/* Aquí son cuatro cifras: también contamos las rutas actualizadas. */
+.resultado-cifras { grid-template-columns: repeat(2, 1fr); }
+.distancia-real { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espacio-1) var(--espacio-2); margin: 0; padding: var(--espacio-2); border: 2px solid var(--negro); background: #d4efff; font-size: 0.85rem; }
