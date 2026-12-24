@@ -1,0 +1,247 @@
+[
+  {
+    "id_capa": 1,
+    "pixeles": [
+      {
+        "fila": 0,
+        "columna": 2,
+        "color": "#FF0000"
+      },
+      {
+        "fila": 0,
+        "columna": 3,
+        "color": "#FF0000"
+      },
+      {
+        "fila": 0,
+        "columna": 5,
+        "color": "#FF0000"
+      },
+      {
+        "fila": 0,
+        "columna": 6,
+        "color": "#FF0000"
+      },
+      {
+        "fila": 1,
+        "columna": 1,
+        "color": "#FF0000"
+      },
+      {
+        "fila": 1,
+        "columna": 2,
+        "color": "#FF0000"
+      },
+      {
+        "fila": 1,
+        "columna": 3,
+        "color": "#FF0000"
+      },
+      {
+        "fila": 1,
+        "columna": 4,
+        "color": "#FF0000"
+      },
+      {
+        "fila": 1,
+        "columna": 5,
+        "color": "#FF0000"
+      },
+      {
+        "fila": 1,
+        "columna": 6,
+        "color": "#FF0000"
+      },
+      {
+        "fila": 1,
+        "columna": 7,
+        "color": "#FF0000"
+      },
+      {
+        "fila": 2,
+        "columna": 0,
+        "color": "#FF0000"
+      },
+      {
+        "fila": 2,
+        "columna": 1,
+        "color": "#FF0000"
+      },
+      {
+        "fila": 2,
+        "columna": 2,
+        "color": "#FF0000"
+      },
+      {
+        "fila": 2,
+        "columna": 3,
+        "color": "#FF0000"
+      },
+      {
+        "fila": 2,
+        "columna": 4,
+        "color": "#FF0000"
+      },
+      {
+        "fila": 2,
+        "columna": 5,
+        "color": "#FF0000"
+      },
+      {
+        "fila": 2,
+        "columna": 6,
+        "color": "#FF0000"
+      },
+      {
+        "fila": 2,
+        "columna": 7,
+        "color": "#FF0000"
+      },
+      {
+        "fila": 2,
+        "columna": 8,
+        "color": "#FF0000"
+      },
+      {
+        "fila": 3,
+        "columna": 0,
+        "color": "#FF0000"
+      },
+      {
+        "fila": 3,
+        "columna": 1,
+        "color": "#FF0000"
+      },
+      {
+        "fila": 3,
+        "columna": 2,
+        "color": "#FF0000"
+      },
+      {
+        "fila": 3,
+        "columna": 3,
+        "color": "#FF0000"
+      },
+      {
+        "fila": 3,
+        "columna": 4,
+        "color": "#FF0000"
+      },
+      {
+        "fila": 3,
+        "columna": 5,
+        "color": "#FF0000"
+      },
+      {
+        "fila": 3,
+        "columna": 6,
+        "color": "#FF0000"
+      },
+      {
+        "fila": 3,
+        "columna": 7,
+        "color": "#FF0000"
+      },
+      {
+        "fila": 3,
+        "columna": 8,
+        "color": "#FF0000"
+      },
+      {
+        "fila": 4,
+        "columna": 1,
+        "color": "#FF0000"
+      },
+      {
+        "fila": 4,
+        "columna": 2,
+        "color": "#FF0000"
+      },
+      {
+        "fila": 4,
+        "columna": 3,
+        "color": "#FF0000"
+      },
+      {
+        "fila": 4,
+        "columna": 4,
+        "color": "#FF0000"
+      },
+      {
+        "fila": 4,
+        "columna": 5,
+        "color": "#FF0000"
+      },
+      {
+        "fila": 4,
+        "columna": 6,
+        "color": "#FF0000"
+      },
+      {
+        "fila": 4,
+        "columna": 7,
+        "color": "#FF0000"
+      },
+      {
+        "fila": 5,
+        "columna": 2,
+        "color": "#FF0000"
+      },
+      {
+        "fila": 5,
+        "columna": 3,
+        "color": "#FF0000"
+      },
+      {
+        "fila": 5,
+        "columna": 4,
+        "color": "#FF0000"
+      },
+      {
+        "fila": 5,
+        "columna": 5,
+        "color": "#FF0000"
+      },
+      {
+        "fila": 5,
+        "columna": 6,
+        "color": "#FF0000"
+      },
+      {
+        "fila": 6,
+        "columna": 3,
+        "color": "#FF0000"
+      },
+      {
+        "fila": 6,
+        "columna": 4,
+        "color": "#FF0000"
+      },
+      {
+        "fila": 6,
+        "columna": 5,
+        "color": "#FF0000"
+      },
+      {
+        "fila": 7,
+        "columna": 4,
+        "color": "#FF0000"
+      },
+      {
+        "fila": 2,
+        "columna": 2,
+        "color": "#FF9999"
+      },
+      {
+        "fila": 2,
+        "columna": 3,
+        "color": "#FF9999"
+      },
+      {
+        "fila": 3,
+        "columna": 2,
+        "color": "#FF9999"
+      }
+    ]
+  }
+]

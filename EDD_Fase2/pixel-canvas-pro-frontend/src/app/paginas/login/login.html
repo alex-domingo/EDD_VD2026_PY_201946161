@@ -1,0 +1,91 @@
+<div class="entrada">
+  <header class="presentacion">
+    <div class="marca">
+      <span class="marca-icono grande" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <span class="marca-texto">PixelCanvas <span class="marca-pro">PRO</span></span>
+    </div>
+    <h1>Crea arte<br />píxel a píxel<span class="cursor" aria-hidden="true"></span></h1>
+    <p class="lema">Pinta lienzos, organiza tu galería y envía tus obras a revisión. Sin instalar nada.</p>
+
+    <ul class="rasgos">
+      <li class="tarjeta tarjeta-color fondo-morado"><strong>BST</strong>Artistas con semáforo</li>
+      <li class="tarjeta tarjeta-color fondo-azul"><strong>Matriz</strong>Lienzos dispersos</li>
+      <li class="tarjeta tarjeta-color fondo-verde"><strong>AVL</strong>Bitácora de obras</li>
+    </ul>
+  </header>
+
+  <section class="tarjeta formulario-entrada">
+    <div class="pestanas" role="tablist">
+      <button type="button" role="tab" [class.activa]="modo() === 'login'"
+              [attr.aria-selected]="modo() === 'login'" (click)="cambiarModo('login')">
+        Iniciar sesión
+      </button>
+      <button type="button" role="tab" [class.activa]="modo() === 'registro'"
+              [attr.aria-selected]="modo() === 'registro'" (click)="cambiarModo('registro')">
+        Registrarme
+      </button>
+    </div>
+
+    <div class="cuerpo">
+      @if (aviso(); as texto) {
+        <p class="alerta alerta-info">{{ texto }}</p>
+      }
+      @if (error(); as mensaje) {
+        <p class="alerta alerta-error" role="alert">{{ mensaje }}</p>
+      }
+
+      @if (modo() === 'login') {
+        <form [formGroup]="formLogin" (ngSubmit)="iniciarSesion()" novalidate>
+          <label class="campo">
+            <span>Correo</span>
+            <input type="email" formControlName="correo" autocomplete="username" placeholder="tu@correo.com" />
+            @if (formLogin.controls.correo.touched && formLogin.controls.correo.invalid) {
+              <small class="campo-error">Escribe un correo válido.</small>
+            }
+          </label>
+          <label class="campo">
+            <span>Contraseña</span>
+            <input type="password" formControlName="contrasena" autocomplete="current-password" />
+            @if (formLogin.controls.contrasena.touched && formLogin.controls.contrasena.invalid) {
+              <small class="campo-error">Escribe tu contraseña.</small>
+            }
+          </label>
+          <button type="submit" class="boton boton-primario boton-bloque" [disabled]="enviando()">
+            {{ enviando() ? 'Entrando…' : '▶ Iniciar sesión' }}
+          </button>
+        </form>
+      } @else {
+        <form [formGroup]="formRegistro" (ngSubmit)="registrarse()" novalidate>
+          <label class="campo">
+            <span>Nombre</span>
+            <input type="text" formControlName="nombre" autocomplete="name" />
+            @if (formRegistro.controls.nombre.touched && formRegistro.controls.nombre.invalid) {
+              <small class="campo-error">Escribe tu nombre.</small>
+            }
+          </label>
+          <label class="campo">
+            <span>Correo</span>
+            <input type="email" formControlName="correo" autocomplete="email" placeholder="tu@correo.com" />
+            @if (formRegistro.controls.correo.touched && formRegistro.controls.correo.invalid) {
+              <small class="campo-error">Escribe un correo válido.</small>
+            }
+          </label>
+          <label class="campo">
+            <span>Contraseña</span>
+            <input type="password" formControlName="contrasena" autocomplete="new-password" />
+            @if (formRegistro.controls.contrasena.touched && formRegistro.controls.contrasena.invalid) {
+              <small class="campo-error">Usa al menos 4 caracteres.</small>
+            }
+          </label>
+          <label class="campo">
+            <span>Confirmar contraseña</span>
+            <input type="password" formControlName="confirmacion" autocomplete="new-password" />
+          </label>
+          <button type="submit" class="boton boton-primario boton-bloque" [disabled]="enviando()">
+            {{ enviando() ? 'Creando cuenta…' : '▶ Crear cuenta de artista' }}
+          </button>
+        </form>
+      }
+    </div>
+  </section>
+</div>

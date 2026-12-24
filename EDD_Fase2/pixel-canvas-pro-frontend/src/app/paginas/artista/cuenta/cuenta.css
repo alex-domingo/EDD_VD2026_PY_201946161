@@ -1,0 +1,48 @@
+.distribucion {
+  display: grid;
+  grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--espacio-4);
+}
+
+.ficha { display: flex; flex-direction: column; align-items: flex-start; gap: var(--espacio-2); }
+
+/* Avatar cuadrado con las iniciales, como el retrato de un personaje de 8 bits. */
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 5.5rem;
+  height: 5.5rem;
+  border: var(--borde);
+  background: var(--amarillo);
+  box-shadow: var(--sombra-chica);
+  font-size: 2.2rem;
+}
+
+.ficha-nombre { margin: var(--espacio-2) 0 0; font-size: 1.5rem; overflow-wrap: anywhere; }
+.ficha-correo { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+
+.datos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--espacio-2);
+  width: 100%;
+  margin: var(--espacio-2) 0 0;
+}
+
+.datos div { padding: var(--espacio-2); border: 2px solid var(--negro); background: var(--blanco); }
+.datos dt { font-size: 0.7rem; text-transform: uppercase; }
+.datos dd { margin: 0; font-size: 1.15rem; font-weight: 700; }
+
+.semaforo { display: flex; flex-direction: column; gap: var(--espacio-2); width: 100%; padding: var(--espacio-3); border: 2px solid var(--negro); background: var(--blanco); }
+.semaforo-cabecera { display: flex; align-items: center; justify-content: space-between; }
+.etiqueta { font-size: 0.75rem; text-transform: uppercase; }
+
+.formularios { display: flex; flex-direction: column; gap: var(--espacio-4); }
+.formularios form { display: flex; flex-direction: column; gap: var(--espacio-3); }
+.subtitulo { margin: 0 0 var(--espacio-3); font-size: 1.3rem; }
+.nota { margin: 0; font-size: 0.9rem; }
+
+@media (max-width: 900px) {
+  .distribucion { grid-template-columns: 1fr; }
+}

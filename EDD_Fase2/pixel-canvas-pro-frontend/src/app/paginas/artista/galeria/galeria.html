@@ -1,0 +1,134 @@
+<header class="encabezado-pagina">
+  <div>
+    <h1>Mi galería</h1>
+    <p class="texto-tenue subtitulo">Tu cartera de obras en la Lista de Listas: un nodo artista y una lista doble de obras.</p>
+  </div>
+  <div class="acciones">
+    <a class="boton boton-primario" routerLink="/artista/nueva-obra">+ Nueva obra</a>
+    <a class="boton" routerLink="/artista/nueva-obra" [queryParams]="{ origen: 'json' }">⇪ Importar JSON</a>
+    <button type="button" class="boton" (click)="cargar()" title="Volver a cargar la galería">↻</button>
+  </div>
+</header>
+
+@if (error(); as mensaje) {
+  <p class="alerta alerta-error" role="alert">{{ mensaje }}</p>
+}
+
+<div class="resumen">
+  <div class="filtros" role="group" aria-label="Filtrar por estado">
+    @for (opcion of filtros; track opcion.valor) {
+      <button type="button" class="filtro" [attr.data-color]="opcion.color"
+              [class.elegido]="filtro() === opcion.valor" [attr.aria-pressed]="filtro() === opcion.valor"
+              (click)="filtro.set(opcion.valor)">
+        <span class="filtro-numero pixel">{{ conteo()[opcion.valor] }}</span>
+        <span class="filtro-texto">{{ opcion.texto }}</span>
+      </button>
+    }
+  </div>
+
+  @if (auth.usuario(); as usuario) {
+    <div class="tarjeta semaforo">
+      <div class="semaforo-cabecera">
+        <span class="etiqueta pixel">Semáforo</span>
+        <app-insignia-semaforo [semaforo]="usuario.semaforo" [aprobadas]="usuario.obrasAprobadas" />
+      </div>
+      <div class="progreso" aria-hidden="true">
+        @for (lleno of progreso().bloques; track $index) {
+          <i [class.lleno]="lleno"></i>
+        }
+      </div>
+      <p class="semaforo-texto">
+        {{ usuario.obrasAprobadas ?? 0 }} aprobada(s).
+        @if (progreso().siguiente; as siguiente) {
+          Te falta(n) {{ progreso().faltan }} para {{ siguiente }}.
+        } @else {
+          ¡Nivel máximo!
+        }
+      </p>
+    </div>
+  }
+</div>
+
+<div class="herramientas">
+  <label class="campo buscar">
+    <span>Buscar</span>
+    <input type="search" placeholder="Nombre o código (ART-001)" [ngModel]="busqueda()"
+           (ngModelChange)="busqueda.set($event)" />
+  </label>
+  <label class="campo">
+    <span>Ordenar</span>
+    <select [ngModel]="orden()" (ngModelChange)="orden.set($event)">
+      <option value="recientes">Más recientes</option>
+      <option value="antiguas">Más antiguas</option>
+      <option value="nombre">Nombre (A-Z)</option>
+    </select>
+  </label>
+</div>
+
+@if (obras() === null) {
+  <p class="tarjeta pixel cargando">Cargando tu galería…</p>
+} @else if (obras()!.length === 0) {
+  <section class="tarjeta tarjeta-color fondo-amarillo estado-vacio">
+    <span class="marca-icono grande" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    <p>Tu galería está vacía. Crea un lienzo en blanco o importa un JSON de capas para empezar.</p>
+    <div class="acciones">
+      <a class="boton boton-oscuro" routerLink="/artista/nueva-obra">+ Crear mi primera obra</a>
+      <a class="boton" routerLink="/artista/nueva-obra" [queryParams]="{ origen: 'json' }">⇪ Importar JSON</a>
+    </div>
+  </section>
+} @else if (visibles().length === 0) {
+  <p class="tarjeta">Ninguna obra coincide con el filtro.
+    <button type="button" class="boton boton-chico" (click)="filtro.set('TODAS'); busqueda.set('')">Ver todas</button>
+  </p>
+} @else {
+  <ul class="rejilla">
+    @for (obra of visibles(); track obra.id) {
+      <li class="tarjeta obra" [attr.data-estado]="obra.estado">
+        <a class="obra-vista" [routerLink]="['/artista/obras', obra.id]" [title]="'Abrir ' + obra.nombre">
+          <app-miniatura-lienzo [mapa]="miniatura(obra.id)" [alto]="obra.alto" [ancho]="obra.ancho"
+                                [etiqueta]="'Lienzo de ' + obra.nombre" />
+        </a>
+        <div class="obra-datos">
+          <div class="obra-fila">
+            <span class="codigo pixel">{{ obra.codigo }}</span>
+            <app-insignia-estado [estado]="obra.estado" />
+          </div>
+          <h2 class="obra-nombre">{{ obra.nombre }}</h2>
+          <p class="obra-meta pixel">{{ obra.alto }}×{{ obra.ancho }} · {{ obra.pixeles }} px</p>
+        </div>
+        <div class="obra-acciones">
+          <a class="boton boton-chico" [class.boton-primario]="obra.estado === 'BORRADOR'"
+             [routerLink]="['/artista/obras', obra.id]">
+            {{ obra.estado === 'BORRADOR' ? '✎ Editar' : '◉ Ver' }}
+          </a>
+          <button type="button" class="boton boton-chico fondo-azul" (click)="verGrafico(obra)">Generar Gráfico</button>
+          <button type="button" class="boton boton-chico" (click)="exportar(obra)" [disabled]="ocupada() === obra.id">
+            ⇩ JSON
+          </button>
+          @if (obra.estado === 'BORRADOR') {
+            <button type="button" class="boton boton-chico fondo-verde" (click)="enviar(obra)"
+                    [disabled]="ocupada() === obra.id || obra.pixeles === 0"
+                    [title]="obra.pixeles === 0 ? 'Pinta al menos un píxel antes de enviarla' : 'Enviar a revisión'">
+              ➤ Enviar
+            </button>
+            <button type="button" class="boton boton-chico boton-peligro" (click)="eliminar(obra)"
+                    [disabled]="ocupada() === obra.id" title="Eliminar borrador">✕</button>
+          }
+        </div>
+      </li>
+    }
+  </ul>
+}
+
+<dialog #ventanaGrafico class="ventana ancha" (cancel)="$event.preventDefault(); cerrarGrafico()">
+  @if (obraGrafico(); as obra) {
+    <header class="ventana-cabecera">
+      <h2>{{ obra.codigo }} · Matriz Dispersa</h2>
+      <button type="button" class="boton boton-chico" (click)="cerrarGrafico()">Cerrar ✕</button>
+    </header>
+    <div class="ventana-cuerpo">
+      <app-visor-svg [solicitud]="solicitudGrafico()" [titulo]="obra.nombre"
+                     [nombreArchivo]="'reporte_lienzo_' + obra.codigo" />
+    </div>
+  }
+</dialog>

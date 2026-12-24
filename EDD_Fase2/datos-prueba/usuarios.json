@@ -1,0 +1,86 @@
+[
+    {
+        "id": 50,
+        "nombre": "Valeria Ríos",
+        "correo": "valeria@pixelcanvas.com",
+        "contrasena": "valeria123"
+    },
+    {
+        "id": 25,
+        "nombre": "Marco Díaz",
+        "correo": "marco@pixelcanvas.com",
+        "contrasena": "marco123"
+    },
+    {
+        "id": 75,
+        "nombre": "Lucía Paz",
+        "correo": "lucia.paz@pixelcanvas.com",
+        "contrasena": "lucia123"
+    },
+    {
+        "id": 12,
+        "nombre": "Andrea Soto",
+        "correo": "andrea@pixelcanvas.com",
+        "contrasena": "andrea123"
+    },
+    {
+        "id": 37,
+        "nombre": "Diego Fuentes",
+        "correo": "diego@pixelcanvas.com",
+        "contrasena": "diego123"
+    },
+    {
+        "id": 62,
+        "nombre": "Paula Méndez",
+        "correo": "paula@pixelcanvas.com",
+        "contrasena": "paula123"
+    },
+    {
+        "id": 88,
+        "nombre": "Hugo Castro",
+        "correo": "hugo@pixelcanvas.com",
+        "contrasena": "hugo123"
+    },
+    {
+        "id": 6,
+        "nombre": "Elena Vargas",
+        "correo": "elena@pixelcanvas.com",
+        "contrasena": "elena123"
+    },
+    {
+        "id": 18,
+        "nombre": "Tomás Ruiz",
+        "correo": "tomas@pixelcanvas.com",
+        "contrasena": "tomas123"
+    },
+    {
+        "id": 44,
+        "nombre": "Sara Morales",
+        "correo": "sara@pixelcanvas.com",
+        "contrasena": "sara123"
+    },
+    {
+        "id": 70,
+        "nombre": "Iván Ortega",
+        "correo": "ivan@pixelcanvas.com",
+        "contrasena": "ivan123"
+    },
+    {
+        "id": 95,
+        "nombre": "Clara Núñez",
+        "correo": "clara@pixelcanvas.com",
+        "contrasena": "clara123"
+    },
+    {
+        "id": 37,
+        "nombre": "ID repetido (se rechaza)",
+        "correo": "id.repetido@pixelcanvas.com",
+        "contrasena": "x"
+    },
+    {
+        "id": 101,
+        "nombre": "Correo repetido (se rechaza)",
+        "correo": "VALERIA@pixelcanvas.com",
+        "contrasena": "x"
+    }
+]
