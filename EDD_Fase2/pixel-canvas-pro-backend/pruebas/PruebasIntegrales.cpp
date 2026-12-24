@@ -14,6 +14,7 @@
 #include "api/ServidorApi.h"
 #include "estructuras/ArbolB.h"
 #include "estructuras/GrafoDirigido.h"
+#include "estructuras/ListaCompras.h"
 #include "estructuras/TablaHash.h"
 #include "graphviz/GeneradorGraphviz.h"
 #include "servicios/EscenarioPrueba.h"
@@ -370,12 +371,13 @@ namespace {
         int departamentos = NodoDepartamento::instanciasVivas();
         int rutas = NodoRuta::instanciasVivas();
         int paradas = ParadaRuta::instanciasVivas();
+        int compras = NodoCompra::instanciasVivas();
 
         bool operator==(const FotoMemoria &) const = default;
 
         int total() const {
             return celdas + cabeceras + matrices + obras + nodosObra + artistas + usuarios + nodosAvl + eventos +
-                   sesiones + clientes + nodosB + departamentos + rutas + paradas;
+                   sesiones + clientes + nodosB + departamentos + rutas + paradas + compras;
         }
     };
 

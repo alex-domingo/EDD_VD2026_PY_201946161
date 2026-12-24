@@ -6,6 +6,8 @@
 
 #include <json.hpp>
 
+#include "modelos/ObraJson.h"
+
 // =============================================================================================
 // Errores
 // =============================================================================================
@@ -15,8 +17,10 @@ std::string tipoErrorAClave(TipoError tipo) {
         case TipoError::DatosInvalidos: return "DATOS_INVALIDOS";
         case TipoError::CredencialesInvalidas: return "CREDENCIALES_INVALIDAS";
         case TipoError::SinPermiso: return "SIN_PERMISO";
+        case TipoError::CuentaBloqueada: return "CUENTA_BLOQUEADA";
         case TipoError::NoEncontrado: return "NO_ENCONTRADO";
         case TipoError::Conflicto: return "CONFLICTO";
+        case TipoError::FueraDeCobertura: return "FUERA_DE_COBERTURA";
     }
     return "DESCONOCIDO";
 }
@@ -33,6 +37,7 @@ namespace {
     using json_ordenado = nlohmann::ordered_json;
 
     const char *const MENSAJE_CREDENCIALES = "Correo o contraseña incorrectos";
+    const char *const MENSAJE_BLOQUEO = "La cuenta está bloqueada; hay que comunicarse con el administrador";
 
     std::string recortar(const std::string &texto) {
         std::size_t inicio = 0;
@@ -40,23 +45,6 @@ namespace {
         while (inicio < fin && std::isspace(static_cast<unsigned char>(texto[inicio]))) ++inicio;
         while (fin > inicio && std::isspace(static_cast<unsigned char>(texto[fin - 1]))) --fin;
         return texto.substr(inicio, fin - inicio);
-    }
-
-    // Resumen de una obra para la API. Usamos los mismos campos que ListaDeListas::obrasDeArtistaJson
-    // para que el frontend reciba siempre la misma forma.
-    json_ordenado resumenObra(const NodoArtista &artista, const Obra &obra) {
-        return {
-            {"id", obra.id},
-            {"codigo", obra.codigo()},
-            {"nombre", obra.nombre},
-            {"estado", estadoAClave(obra.estado)},
-            {"estadoTexto", estadoATexto(obra.estado)},
-            {"idArtista", artista.idArtista},
-            {"nombreArtista", artista.nombre},
-            {"pixeles", obra.lienzo->cantidadPixeles()},
-            {"alto", obra.lienzo->alto()},
-            {"ancho", obra.lienzo->ancho()},
-        };
     }
 
     // Nombre de archivo para los reportes de lienzos: reporte_lienzo_ART-001.
@@ -295,15 +283,19 @@ int SistemaPixelCanvas::eliminarUsuario(int idAdministrador, int idUsuario) {
         throw ErrorSistema(TipoError::SinPermiso, "No se puede eliminar al administrador");
     }
 
-    // 1. Quitamos su cartera de la cabecera circular: la lista libera cada obra y su lienzo.
-    //    Las obras evaluadas siguen en la bitácora porque el AVL guarda copias, no punteros.
     int obrasLiberadas = 0;
     if (usuario.cartera != nullptr) {
+        // 1. El Árbol B apunta a las obras: sacamos las que están en venta antes de liberarlas.
+        for (NodoObra *nodo = usuario.cartera->primeraObra; nodo != nullptr; nodo = nodo->siguiente) {
+            if (nodo->obra->situacion == SituacionComercial::EnVenta) quitarDelMarketplace(*nodo->obra);
+        }
+        // 2. Quitamos su cartera de la cabecera circular: la lista libera cada obra y su lienzo.
+        //    Las obras evaluadas siguen en la bitácora porque el AVL guarda copias, no punteros.
         obrasLiberadas = usuario.cartera->cantidadObras;
         listaCarteras.eliminarArtista(idUsuario);
         usuario.cartera = nullptr;
     }
-    // 2. Quitamos al usuario del BST (hoja, un hijo o dos hijos).
+    // 3. Quitamos al usuario del BST (hoja, un hijo o dos hijos).
     arbolUsuarios.eliminar(idUsuario);
     return obrasLiberadas;
 }
@@ -391,9 +383,17 @@ std::string SistemaPixelCanvas::obrasDeArtistaJson(int idSolicitante, int idArti
 }
 
 std::string SistemaPixelCanvas::obraJson(int idSolicitante, int idObra) const {
-    const Obra &obra = exigirObraVisible(idSolicitante, idObra);
-    const NodoArtista *artista = listaCarteras.buscarArtista(obra.idArtista);
-    json_ordenado detalle = resumenObra(*artista, obra);
+    exigirUsuario(idSolicitante);
+    const Obra *obra = listaCarteras.buscarObra(idObra);
+    // Una obra en venta la puede ver cualquiera; las demás, solo su dueño y el administrador.
+    if (obra != nullptr && obra->situacion == SituacionComercial::EnVenta) {
+        return detalleObraJson(*obra);
+    }
+    return detalleObraJson(exigirObraVisible(idSolicitante, idObra));
+}
+
+std::string SistemaPixelCanvas::detalleObraJson(const Obra &obra) const {
+    json_ordenado detalle = resumenObraJson(obra, listaCarteras.buscarArtista(obra.idArtista)->nombre);
     detalle["editable"] = obra.estado == EstadoObra::Borrador;
     detalle["lienzo"] = json_ordenado::parse(obra.lienzo->exportarJson(-1));
     return detalle.dump(2);
@@ -411,7 +411,7 @@ std::string SistemaPixelCanvas::obrasJson(int idAdministrador) const {
     exigirAdministrador(idAdministrador);
     json_ordenado obras = json_ordenado::array();
     listaCarteras.recorrerObras([&](const NodoArtista &artista, const Obra &obra) {
-        obras.push_back(resumenObra(artista, obra));
+        obras.push_back(resumenObraJson(obra, artista.nombre));
     });
     return obras.dump(2);
 }
@@ -458,6 +458,226 @@ const NodoAVL &SistemaPixelCanvas::evaluarObra(int idAdministrador, int idObra, 
 }
 
 // =============================================================================================
+// Clientes
+// =============================================================================================
+
+const Cliente &SistemaPixelCanvas::exigirCliente(const std::string &dpi) const {
+    const Cliente *cliente = tablaClientes.buscar(dpi);
+    if (cliente == nullptr) {
+        throw ErrorSistema(TipoError::NoEncontrado, "No existe un cliente con DPI " + normalizarDpi(dpi));
+    }
+    return *cliente;
+}
+
+const Cliente &SistemaPixelCanvas::exigirClienteActivo(const std::string &dpi) const {
+    const Cliente &cliente = exigirCliente(dpi);
+    if (cliente.bloqueado) {
+        throw ErrorSistema(TipoError::CuentaBloqueada, MENSAJE_BLOQUEO);
+    }
+    return cliente;
+}
+
+const Cliente &SistemaPixelCanvas::iniciarSesionCliente(const std::string &dpi, const std::string &contrasena) const {
+    const Cliente *cliente = tablaClientes.buscar(dpi);
+    if (cliente == nullptr || cliente->contrasena != contrasena) {
+        throw ErrorSistema(TipoError::CredencialesInvalidas, "DPI o contraseña incorrectos");
+    }
+    // Avisamos del bloqueo solo a quien conoce la contraseña.
+    return exigirClienteActivo(dpi);
+}
+
+ResultadoCarga SistemaPixelCanvas::cargarClientesJson(int idAdministrador, const std::string &json) {
+    exigirAdministrador(idAdministrador);
+    try {
+        return tablaClientes.cargarClientesJson(json);
+    } catch (const std::invalid_argument &error) {
+        throw ErrorSistema(TipoError::DatosInvalidos, error.what());
+    }
+}
+
+const Cliente &SistemaPixelCanvas::bloquearCliente(int idAdministrador, const std::string &dpi) {
+    exigirAdministrador(idAdministrador);
+    const Cliente &cliente = exigirCliente(dpi);
+    tablaClientes.bloquear(dpi);
+    return cliente;
+}
+
+const Cliente &SistemaPixelCanvas::desbloquearCliente(int idAdministrador, const std::string &dpi) {
+    exigirAdministrador(idAdministrador);
+    const Cliente &cliente = exigirCliente(dpi);
+    tablaClientes.desbloquear(dpi);
+    return cliente;
+}
+
+// =============================================================================================
+// Red vial
+// =============================================================================================
+
+ResultadoCarga SistemaPixelCanvas::cargarRutasTxt(int idAdministrador, const std::string &contenido) {
+    exigirAdministrador(idAdministrador);
+    try {
+        return grafoRutas.cargarRutasTxt(contenido);
+    } catch (const std::invalid_argument &error) {
+        throw ErrorSistema(TipoError::DatosInvalidos, error.what());
+    }
+}
+
+bool SistemaPixelCanvas::registrarRuta(int idAdministrador, const std::string &origen, const std::string &destino,
+                                       long long metros) {
+    exigirAdministrador(idAdministrador);
+    try {
+        return grafoRutas.insertarRuta(origen, destino, metros);
+    } catch (const std::invalid_argument &error) {
+        throw ErrorSistema(TipoError::DatosInvalidos, error.what());
+    }
+}
+
+const NodoDepartamento &SistemaPixelCanvas::exigirDepartamento(const std::string &nombre) const {
+    if (recortar(nombre).empty()) {
+        throw ErrorSistema(TipoError::DatosInvalidos, "Falta el departamento");
+    }
+    const NodoDepartamento *departamento = grafoRutas.buscarDepartamento(nombre);
+    if (departamento == nullptr) {
+        throw ErrorSistema(TipoError::DatosInvalidos, "El departamento \"" + recortar(nombre) +
+                                                      "\" no está en la red vial que cargó el administrador");
+    }
+    return *departamento;
+}
+
+// =============================================================================================
+// Marketplace
+// =============================================================================================
+
+const Obra &SistemaPixelCanvas::publicarObra(int idArtista, int idObra, long long precioCentavos,
+                                             const std::string &departamentoOrigen) {
+    Obra &obra = exigirObraPropia(idArtista, idObra);
+    const NodoDepartamento &departamento = exigirDepartamento(departamentoOrigen);
+    try {
+        // Guardamos el nombre como está en la red vial, no como lo escribió el artista.
+        obra.publicar(precioCentavos, departamento.nombre);
+    } catch (const std::invalid_argument &error) {
+        throw ErrorSistema(TipoError::DatosInvalidos, error.what());
+    } catch (const std::logic_error &error) {
+        throw ErrorSistema(TipoError::Conflicto, error.what());
+    }
+    // No puede estar repetida: una obra se publica una sola vez, y eso ya lo revisó obra.publicar.
+    arbolMarketplace.insertar(obra, precioCentavos);
+    return obra;
+}
+
+Obra &SistemaPixelCanvas::exigirObraEnVenta(int idObra) {
+    return const_cast<Obra &>(static_cast<const SistemaPixelCanvas *>(this)->exigirObraEnVenta(idObra));
+}
+
+const Obra &SistemaPixelCanvas::exigirObraEnVenta(int idObra) const {
+    const Obra *obra = listaCarteras.buscarObra(idObra);
+    if (obra == nullptr) {
+        throw ErrorSistema(TipoError::NoEncontrado, "No existe la obra " + Obra::formatearCodigo(idObra));
+    }
+    if (obra->situacion == SituacionComercial::Vendida) {
+        throw ErrorSistema(TipoError::Conflicto, "La obra " + obra->codigo() + " ya se vendió");
+    }
+    if (obra->situacion != SituacionComercial::EnVenta) {
+        throw ErrorSistema(TipoError::Conflicto, "La obra " + obra->codigo() + " no está en venta");
+    }
+    return *obra;
+}
+
+RutaMinima SistemaPixelCanvas::cotizarEnvio(const std::string &dpi, int idObra,
+                                            const std::string &departamentoDestino) const {
+    exigirClienteActivo(dpi);
+    const Obra &obra = exigirObraEnVenta(idObra);
+    const NodoDepartamento &destino = exigirDepartamento(departamentoDestino);
+
+    RutaMinima ruta = grafoRutas.calcularRutaMinima(obra.departamentoOrigen, destino.nombre);
+    if (!ruta.existe()) {
+        throw ErrorSistema(TipoError::FueraDeCobertura,
+                           destino.nombre + " está fuera de cobertura: no hay ruta desde " + obra.departamentoOrigen +
+                           ". Podemos cambiar la dirección o buscar otra obra");
+    }
+    return ruta;
+}
+
+const Compra &SistemaPixelCanvas::comprarObra(const std::string &dpi, int idObra,
+                                              const std::string &departamentoDestino) {
+    // 1. Validamos todo y calculamos la ruta. Si algo falla, no hemos cambiado ninguna estructura.
+    RutaMinima ruta = cotizarEnvio(dpi, idObra, departamentoDestino);
+    const Cliente &cliente = exigirClienteActivo(dpi);
+    Obra &obra = exigirObraEnVenta(idObra);
+    exigirSinEventos(idObra);
+    const std::string artista = listaCarteras.buscarArtista(obra.idArtista)->nombre;
+
+    // 2. La obra sale del Árbol B y queda Vendida. Sigue Aceptada en la cartera del artista, así
+    //    que su semáforo no cambia.
+    arbolMarketplace.eliminar(obra.precioCentavos, obra.id);
+    obra.marcarVendida();
+    // 3. La bitácora agrega "vendida de [artista] a [comprador]".
+    arbolBitacora.registrarVenta(obra.id, artista, cliente.nombre);
+    // 4. Guardamos la compra con su ruta.
+    return listaCompras.agregar(Compra{0, cliente.dpi, cliente.nombre, obra.id, obra.nombre, artista,
+                                       obra.precioCentavos, std::move(ruta)});
+}
+
+void SistemaPixelCanvas::exigirSinEventos(int idObra) const {
+    const std::string motivo = arbolBitacora.motivoRechazoEvento(idObra);
+    if (!motivo.empty()) {
+        throw ErrorSistema(TipoError::Conflicto, motivo);
+    }
+}
+
+const NodoAVL &SistemaPixelCanvas::quitarDelMarketplace(Obra &obra) {
+    exigirSinEventos(obra.id);
+    arbolMarketplace.eliminar(obra.precioCentavos, obra.id);
+    obra.marcarRetirada();
+    return *arbolBitacora.registrarRetiro(obra.id);
+}
+
+const NodoAVL &SistemaPixelCanvas::retirarPublicacion(int idAdministrador, int idObra) {
+    exigirAdministrador(idAdministrador);
+    return quitarDelMarketplace(exigirObraEnVenta(idObra));
+}
+
+// ----- Consultas -----
+
+std::string SistemaPixelCanvas::catalogoJson(long long precioMinimo, long long precioMaximo) const {
+    if (precioMinimo < 0 || precioMinimo > precioMaximo) {
+        throw ErrorSistema(TipoError::DatosInvalidos,
+                           "El precio mínimo no puede ser negativo ni mayor que el precio máximo");
+    }
+    json_ordenado obras = json_ordenado::array();
+    arbolMarketplace.buscarPorRango(precioMinimo, precioMaximo, [&](const Publicacion &publicacion) {
+        const Obra &obra = *publicacion.obra;
+        obras.push_back(resumenObraJson(obra, listaCarteras.buscarArtista(obra.idArtista)->nombre));
+    });
+    return obras.dump(2);
+}
+
+std::string SistemaPixelCanvas::obraParaClienteJson(const std::string &dpi, int idObra) const {
+    const Cliente &cliente = exigirClienteActivo(dpi);
+    const Obra *obra = listaCarteras.buscarObra(idObra);
+    if (obra == nullptr) {
+        throw ErrorSistema(TipoError::NoEncontrado, "No existe la obra " + Obra::formatearCodigo(idObra));
+    }
+    const Compra *compra = listaCompras.buscarPorObra(idObra);
+    const bool comprada = compra != nullptr && compra->dpiComprador == cliente.dpi;
+    if (obra->situacion != SituacionComercial::EnVenta && !comprada) {
+        throw ErrorSistema(TipoError::SinPermiso, "La obra " + obra->codigo() + " no está en venta");
+    }
+    return detalleObraJson(*obra);
+}
+
+std::string SistemaPixelCanvas::comprasJson(const std::string &dpi) const {
+    const Cliente &cliente = exigirClienteActivo(dpi);
+    json_ordenado compras = json_ordenado::array();
+    listaCompras.recorrer([&](const Compra &compra) {
+        if (compra.dpiComprador == cliente.dpi) {
+            compras.push_back(json_ordenado::parse(compraJson(compra, -1)));
+        }
+    });
+    return compras.dump(2);
+}
+
+// =============================================================================================
 // Recorridos
 // =============================================================================================
 
@@ -501,6 +721,32 @@ ReporteGraphviz SistemaPixelCanvas::reporteLienzo(int idSolicitante, int idObra)
     return GeneradorGraphviz::generarReporte(dot, nombreReporteLienzo(obra));
 }
 
+ReporteGraphviz SistemaPixelCanvas::reporteClientes(int idAdministrador) const {
+    exigirAdministrador(idAdministrador);
+    return GeneradorGraphviz::generarReporte(tablaClientes.generarDot(), "reporte_tabla_hash");
+}
+
+ReporteGraphviz SistemaPixelCanvas::reporteMarketplace(int idAdministrador) const {
+    exigirAdministrador(idAdministrador);
+    return GeneradorGraphviz::generarReporte(arbolMarketplace.generarDot(), "reporte_arbol_b");
+}
+
+ReporteGraphviz SistemaPixelCanvas::reporteRedVial(int idAdministrador) const {
+    exigirAdministrador(idAdministrador);
+    return GeneradorGraphviz::generarReporte(grafoRutas.generarDot(), "reporte_red_vial");
+}
+
+ReporteGraphviz SistemaPixelCanvas::reporteRutaCompra(const std::string &dpi, int idCompra) const {
+    const Cliente &cliente = exigirClienteActivo(dpi);
+    const Compra *compra = listaCompras.buscar(idCompra);
+    // Si la compra es de otro cliente respondemos igual que si no existiera.
+    if (compra == nullptr || compra->dpiComprador != cliente.dpi) {
+        throw ErrorSistema(TipoError::NoEncontrado, "No existe la compra " + std::to_string(idCompra));
+    }
+    return GeneradorGraphviz::generarReporte(grafoRutas.generarDotRuta(compra->ruta),
+                                             "reporte_ruta_compra_" + std::to_string(idCompra));
+}
+
 // =============================================================================================
 // JSON de apoyo
 // =============================================================================================
@@ -527,6 +773,41 @@ std::string SistemaPixelCanvas::usuarioJson(const Usuario &usuario, int sangria)
     return datos.dump(sangria);
 }
 
+std::string SistemaPixelCanvas::rutaJson(const RutaMinima &ruta, int sangria) {
+    json_ordenado paradas = json_ordenado::array();
+    for (const ParadaRuta *parada = ruta.primera(); parada != nullptr; parada = parada->siguiente) {
+        paradas.push_back({
+            {"departamento", parada->departamento},
+            {"metrosAcumulados", parada->metrosAcumulados},
+            {"distanciaTexto", formatearKilometros(parada->metrosAcumulados)},
+        });
+    }
+    const json_ordenado datos = {
+        {"origen", ruta.origen()},
+        {"destino", ruta.destino()},
+        {"distanciaMetros", ruta.distanciaMetros()},
+        {"distanciaTexto", formatearKilometros(ruta.distanciaMetros())},
+        {"texto", ruta.texto()},
+        {"paradas", paradas},
+    };
+    return datos.dump(sangria);
+}
+
+std::string SistemaPixelCanvas::compraJson(const Compra &compra, int sangria) {
+    const json_ordenado datos = {
+        {"id", compra.id},
+        {"idObra", compra.idObra},
+        {"codigoObra", Obra::formatearCodigo(compra.idObra)},
+        {"nombreObra", compra.nombreObra},
+        {"nombreArtista", compra.nombreArtista},
+        {"nombreComprador", compra.nombreComprador},
+        {"precioCentavos", compra.precioCentavos},
+        {"precioTexto", formatearQuetzales(compra.precioCentavos)},
+        {"ruta", json_ordenado::parse(rutaJson(compra.ruta, -1))},
+    };
+    return datos.dump(sangria);
+}
+
 // =============================================================================================
 // Acceso de solo lectura
 // =============================================================================================
@@ -541,4 +822,20 @@ const ListaDeListas &SistemaPixelCanvas::carteras() const {
 
 const ArbolAVL &SistemaPixelCanvas::bitacora() const {
     return arbolBitacora;
+}
+
+const TablaHash &SistemaPixelCanvas::clientes() const {
+    return tablaClientes;
+}
+
+const ArbolB &SistemaPixelCanvas::marketplace() const {
+    return arbolMarketplace;
+}
+
+const GrafoDirigido &SistemaPixelCanvas::redVial() const {
+    return grafoRutas;
+}
+
+const ListaCompras &SistemaPixelCanvas::compras() const {
+    return listaCompras;
 }

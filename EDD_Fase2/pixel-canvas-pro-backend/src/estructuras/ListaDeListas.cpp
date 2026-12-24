@@ -6,6 +6,8 @@
 
 #include <json.hpp>
 
+#include "modelos/ObraJson.h"
+
 // =============================================================================================
 // Nodos
 // =============================================================================================
@@ -343,22 +345,6 @@ int ListaDeListas::siguienteIdObra() const {
 
 namespace {
     using json_ordenado = nlohmann::ordered_json;
-
-    // Resumen de una obra para la API (sin los píxeles; esos salen de exportarJson del lienzo).
-    json_ordenado obraAJson(const NodoArtista &artista, const Obra &obra) {
-        return {
-            {"id", obra.id},
-            {"codigo", obra.codigo()},
-            {"nombre", obra.nombre},
-            {"estado", estadoAClave(obra.estado)},
-            {"estadoTexto", estadoATexto(obra.estado)},
-            {"idArtista", artista.idArtista},
-            {"nombreArtista", artista.nombre},
-            {"pixeles", obra.lienzo->cantidadPixeles()},
-            {"alto", obra.lienzo->alto()},
-            {"ancho", obra.lienzo->ancho()},
-        };
-    }
 }
 
 std::string ListaDeListas::obrasDeArtistaJson(int idArtista, int sangria) const {
@@ -368,7 +354,7 @@ std::string ListaDeListas::obrasDeArtistaJson(int idArtista, int sangria) const 
     }
     json_ordenado obras = json_ordenado::array();
     for (const NodoObra *nodo = artista->primeraObra; nodo != nullptr; nodo = nodo->siguiente) {
-        obras.push_back(obraAJson(*artista, *nodo->obra));
+        obras.push_back(resumenObraJson(*nodo->obra, artista->nombre));
     }
     return obras.dump(sangria);
 }
@@ -376,7 +362,7 @@ std::string ListaDeListas::obrasDeArtistaJson(int idArtista, int sangria) const 
 std::string ListaDeListas::obrasPorEstadoJson(EstadoObra estado, int sangria) const {
     json_ordenado obras = json_ordenado::array();
     recorrerObras(estado, [&](const NodoArtista &artista, const Obra &obra) {
-        obras.push_back(obraAJson(artista, obra));
+        obras.push_back(resumenObraJson(obra, artista.nombre));
     });
     return obras.dump(sangria);
 }
