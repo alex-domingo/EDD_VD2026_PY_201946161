@@ -30,6 +30,7 @@ int main() {
     probarClientesYSesiones(contador);
     probarTablaHash(contador);
     probarArbolB(contador);
+    probarGrafoDirigido(contador);
     probarIntegrales(contador);
     probarSinNodosVivos(contador);
 
