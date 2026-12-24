@@ -5,8 +5,12 @@
 #include <string>
 
 #include "estructuras/ArbolAVL.h"
+#include "estructuras/ArbolB.h"
 #include "estructuras/ArbolBST.h"
+#include "estructuras/GrafoDirigido.h"
+#include "estructuras/ListaCompras.h"
 #include "estructuras/ListaDeListas.h"
+#include "estructuras/TablaHash.h"
 #include "graphviz/GeneradorGraphviz.h"
 
 // ---------------------------------------------------------------------------------------------
@@ -15,7 +19,7 @@
 // Cada error lleva un tipo además del mensaje. Así, en la Fase 7, la API solo tiene que traducir
 // el tipo a un código HTTP sin volver a interpretar el texto:
 //   DatosInvalidos -> 400, CredencialesInvalidas -> 401, SinPermiso -> 403,
-//   NoEncontrado -> 404, Conflicto -> 409.
+//   CuentaBloqueada -> 403, NoEncontrado -> 404, Conflicto y FueraDeCobertura -> 409.
 // ---------------------------------------------------------------------------------------------
 enum class TipoError {
     // Falta un dato o tiene mal formato (nombre vacío, correo inválido, JSON roto...).
@@ -24,10 +28,14 @@ enum class TipoError {
     CredencialesInvalidas,
     // El usuario existe pero su rol no le permite la operación, o la obra no es suya.
     SinPermiso,
+    // Las credenciales son correctas, pero el administrador bloqueó la cuenta del cliente.
+    CuentaBloqueada,
     // El usuario o la obra no existen.
     NoEncontrado,
     // La operación choca con el estado actual: id o correo repetido, obra ya evaluada...
-    Conflicto
+    Conflicto,
+    // No hay ninguna ruta desde el departamento de la obra hasta el del comprador.
+    FueraDeCobertura
 };
 
 // "DATOS_INVALIDOS", "CREDENCIALES_INVALIDAS", ... para el JSON de error de la API.
@@ -43,12 +51,18 @@ private:
 };
 
 // ---------------------------------------------------------------------------------------------
-// SistemaPixelCanvas: la única clase que conoce las cuatro estructuras y aplica las reglas de
+// SistemaPixelCanvas: la única clase que conoce todas las estructuras y aplica las reglas de
 // negocio de cada rol. La API (Fase 7) solo traduce peticiones HTTP a llamadas de esta clase.
 //
 //   ArbolBST (usuarios) ──cartera──> ListaDeListas (carteras) ──lienzo──> MatrizDispersa
 //                                          │
-//                                          └── evaluarObra ──copia──> ArbolAVL (bitácora)
+//                                          ├── evaluarObra ───copia──> ArbolAVL (bitácora)
+//                                          └── publicarObra ──apunta─> ArbolB (Marketplace)
+//
+// Una compra (Fase 2) pasa por las demás estructuras:
+//
+//   TablaHash (cliente activo) ─> ArbolB (obra en venta) ─> GrafoDirigido (Dijkstra)
+//        └── si hay ruta: sale del ArbolB, se anota en el ArbolAVL y entra a ListaCompras
 //
 // Reglas principales que hacemos cumplir aquí:
 //  - El administrador existe desde el arranque (id 0) y no se puede eliminar.
@@ -57,9 +71,13 @@ private:
 //  - Solo el administrador evalúa, y solo obras En Revisión. Al evaluar, la obra conserva su
 //    estado en la Lista de Listas y entra una copia al AVL. Una obra no se evalúa dos veces.
 //  - Al eliminar un artista se libera su cartera completa, pero la bitácora conserva su historial.
+//  - El dueño publica una obra Aceptada una sola vez, desde un departamento de la red vial.
+//  - Un cliente bloqueado no inicia sesión, ni cotiza, ni compra.
+//  - Una compra sin cobertura no modifica ninguna estructura.
+//  - El ArbolB apunta a las obras: antes de liberar una, la quitamos de ahí.
 //
 // Las operaciones reciben el id de quien las pide (idSolicitante, idArtista o idAdministrador)
-// para validar el rol; en la Fase 7 ese id saldrá del token de la sesión.
+// para validar el rol; ese id sale del token de la sesión. Los clientes se identifican con su DPI.
 // Si una operación falla lanzamos ErrorSistema y las estructuras quedan como estaban.
 // ---------------------------------------------------------------------------------------------
 class SistemaPixelCanvas {
@@ -80,7 +98,7 @@ public:
     // Creamos el sistema con el administrador ya insertado en el BST.
     SistemaPixelCanvas();
 
-    // El sistema es dueño de las tres estructuras: no permitimos copiarlo.
+    // El sistema es dueño de todas las estructuras: no permitimos copiarlo.
     SistemaPixelCanvas(const SistemaPixelCanvas &) = delete;
     SistemaPixelCanvas &operator=(const SistemaPixelCanvas &) = delete;
 
@@ -114,6 +132,7 @@ public:
     const Usuario &buscarUsuarioPorCorreo(int idAdministrador, const std::string &correo) const;
 
     // Quitamos al usuario del BST y su cartera de la cabecera (con todas sus obras y lienzos).
+    // Si tenía obras en venta, primero las retiramos del Marketplace y lo anotamos en la bitácora.
     // Las obras que ya estaban en la bitácora se quedan ahí. Devolvemos cuántas obras liberamos.
     int eliminarUsuario(int idAdministrador, int idUsuario);
 
@@ -139,7 +158,8 @@ public:
     // Consultas: el artista ve lo suyo y el administrador ve todo.
     const Obra &obtenerObra(int idSolicitante, int idObra) const;
     std::string obrasDeArtistaJson(int idSolicitante, int idArtista) const;
-    // Detalle de una obra con su lienzo en el formato de capas.
+    // Detalle de una obra con su lienzo en el formato de capas. Si está en venta, también la ven los
+    // demás artistas.
     std::string obraJson(int idSolicitante, int idObra) const;
     std::string exportarLienzo(int idSolicitante, int idObra) const;
 
@@ -153,6 +173,53 @@ public:
     // Aceptado o Rechazado. Devolvemos el nodo que entró al AVL.
     const NodoAVL &evaluarObra(int idAdministrador, int idObra, EstadoObra decision);
 
+    // ----- Clientes -----
+
+    // Buscamos el DPI en la Tabla Hash. Si no coincide algo lanzamos CredencialesInvalidas, y si la
+    // cuenta está bloqueada, CuentaBloqueada.
+    const Cliente &iniciarSesionCliente(const std::string &dpi, const std::string &contrasena) const;
+
+    // Carga masiva con el formato del enunciado: [{dpi, nombre, password}].
+    ResultadoCarga cargarClientesJson(int idAdministrador, const std::string &json);
+
+    // Un cliente bloqueado sigue registrado, pero no puede usar su cuenta. Las sesiones no viven
+    // aquí: quien llama a bloquearCliente cierra las del cliente en GestorSesiones.
+    const Cliente &bloquearCliente(int idAdministrador, const std::string &dpi);
+    const Cliente &desbloquearCliente(int idAdministrador, const std::string &dpi);
+
+    // ----- Red vial (administrador) -----
+
+    // Archivo .txt con una ruta por línea: "origen, destino, distancia en km".
+    ResultadoCarga cargarRutasTxt(int idAdministrador, const std::string &contenido);
+    // Registro manual. Devolvemos false si la ruta ya existía y solo cambió su distancia.
+    bool registrarRuta(int idAdministrador, const std::string &origen, const std::string &destino, long long metros);
+
+    // ----- Marketplace -----
+
+    // El dueño pone en venta una obra Aceptada. El departamento debe estar en la red vial.
+    const Obra &publicarObra(int idArtista, int idObra, long long precioCentavos,
+                             const std::string &departamentoOrigen);
+
+    // Ruta más corta desde la obra hasta el comprador, sin comprar. Lanzamos FueraDeCobertura si no
+    // hay forma de llegar.
+    RutaMinima cotizarEnvio(const std::string &dpi, int idObra, const std::string &departamentoDestino) const;
+
+    // Compramos la obra: validamos igual que en cotizarEnvio y solo entonces la sacamos del Árbol B,
+    // anotamos la venta en la bitácora y guardamos la compra con su ruta.
+    const Compra &comprarObra(const std::string &dpi, int idObra, const std::string &departamentoDestino);
+
+    // El administrador quita una publicación. La obra sigue en la cartera del artista, pero no se
+    // puede volver a publicar. Devolvemos su nodo de la bitácora.
+    const NodoAVL &retirarPublicacion(int idAdministrador, int idObra);
+
+    // Obras en venta de menor a mayor precio, dentro del rango (ambos extremos incluidos). Es
+    // público para cualquier cuenta, así que no pedimos quién consulta.
+    std::string catalogoJson(long long precioMinimo = 0, long long precioMaximo = ArbolB::SIN_PRECIO_MAXIMO) const;
+    // Detalle con el lienzo. El cliente ve las obras en venta y las que él compró.
+    std::string obraParaClienteJson(const std::string &dpi, int idObra) const;
+    // Compras del cliente, de la más antigua a la más reciente.
+    std::string comprasJson(const std::string &dpi) const;
+
     // ----- Recorridos (administrador) -----
 
     std::string recorridoUsuariosJson(int idAdministrador, Recorrido recorrido) const;
@@ -165,22 +232,39 @@ public:
     ReporteGraphviz reporteBitacora(int idAdministrador) const;
     ReporteGraphviz reporteCarteras(int idAdministrador) const;
     ReporteGraphviz reporteLienzo(int idSolicitante, int idObra) const;
+    // Los tres reportes de la Fase 2 también son del administrador.
+    ReporteGraphviz reporteClientes(int idAdministrador) const;
+    ReporteGraphviz reporteMarketplace(int idAdministrador) const;
+    ReporteGraphviz reporteRedVial(int idAdministrador) const;
+    // Red vial con la ruta de una compra resaltada. Solo la ve quien compró.
+    ReporteGraphviz reporteRutaCompra(const std::string &dpi, int idCompra) const;
 
     // ----- JSON de apoyo para la API -----
 
     // Datos públicos del usuario (nunca la contraseña), con sus obras aprobadas y semáforo.
     static std::string usuarioJson(const Usuario &usuario, int sangria = 2);
+    // Distancia total, camino en texto y cada parada con sus metros acumulados.
+    static std::string rutaJson(const RutaMinima &ruta, int sangria = 2);
+    static std::string compraJson(const Compra &compra, int sangria = 2);
 
     // ----- Acceso de solo lectura a las estructuras (pruebas y reportes) -----
 
     const ArbolBST &usuarios() const;
     const ListaDeListas &carteras() const;
     const ArbolAVL &bitacora() const;
+    const TablaHash &clientes() const;
+    const ArbolB &marketplace() const;
+    const GrafoDirigido &redVial() const;
+    const ListaCompras &compras() const;
 
 private:
     ArbolBST arbolUsuarios;
     ListaDeListas listaCarteras;
     ArbolAVL arbolBitacora;
+    TablaHash tablaClientes;
+    ArbolB arbolMarketplace;
+    GrafoDirigido grafoRutas;
+    ListaCompras listaCompras;
 
     // Validaciones de rol y de propiedad. Lanzan ErrorSistema si no se cumplen.
     Usuario &exigirUsuario(int idUsuario);
@@ -194,6 +278,23 @@ private:
     const Obra &exigirObraVisible(int idSolicitante, int idObra) const;
     // La obra es del artista y sigue en Borrador (se puede editar).
     Obra &exigirBorrador(int idArtista, int idObra, const std::string &accion);
+
+    // El cliente existe; el activo, además, no está bloqueado.
+    const Cliente &exigirCliente(const std::string &dpi) const;
+    const Cliente &exigirClienteActivo(const std::string &dpi) const;
+    // El departamento está en la red vial.
+    const NodoDepartamento &exigirDepartamento(const std::string &nombre) const;
+    // La obra existe y está en venta.
+    Obra &exigirObraEnVenta(int idObra);
+    const Obra &exigirObraEnVenta(int idObra) const;
+    // La bitácora todavía acepta una venta o un retiro de la obra.
+    void exigirSinEventos(int idObra) const;
+
+    // Sacamos una obra en venta del Árbol B, la marcamos Retirada y lo anotamos en la bitácora.
+    const NodoAVL &quitarDelMarketplace(Obra &obra);
+
+    // Resumen de la obra con su lienzo.
+    std::string detalleObraJson(const Obra &obra) const;
 
     // Inserción común del registro autónomo y del manual.
     const Usuario &insertarArtista(int id, const std::string &nombre, const std::string &correo,

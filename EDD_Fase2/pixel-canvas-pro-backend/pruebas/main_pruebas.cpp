@@ -32,6 +32,7 @@ int main() {
     probarArbolB(contador);
     probarGrafoDirigido(contador);
     probarSituacionComercial(contador);
+    probarMarketplace(contador);
     probarIntegrales(contador);
     probarSinNodosVivos(contador);
 

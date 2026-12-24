@@ -58,8 +58,10 @@ namespace {
             case TipoError::DatosInvalidos: return 400;
             case TipoError::CredencialesInvalidas: return 401;
             case TipoError::SinPermiso: return 403;
+            case TipoError::CuentaBloqueada: return 403;
             case TipoError::NoEncontrado: return 404;
             case TipoError::Conflicto: return 409;
+            case TipoError::FueraDeCobertura: return 409;
         }
         return 500;
     }
