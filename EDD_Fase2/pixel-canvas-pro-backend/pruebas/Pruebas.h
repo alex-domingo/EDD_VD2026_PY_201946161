@@ -32,6 +32,7 @@ void probarClientesYSesiones(Contador &contador);
 void probarTablaHash(Contador &contador);
 void probarArbolB(Contador &contador);
 void probarGrafoDirigido(Contador &contador);
+void probarSituacionComercial(Contador &contador);
 void probarIntegrales(Contador &contador);
 // Revisamos al final que todas las fases liberaron sus nodos (Fase 11).
 void probarSinNodosVivos(Contador &contador);

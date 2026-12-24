@@ -8,12 +8,50 @@
 #include <json.hpp>
 
 // =============================================================================================
-// Nodo y conteo de rotaciones
+// Nodos y conteo de rotaciones
 // =============================================================================================
+
+std::string eventoAClave(TipoEvento tipo) {
+    switch (tipo) {
+        case TipoEvento::Aprobada: return "APROBADA";
+        case TipoEvento::Rechazada: return "RECHAZADA";
+        case TipoEvento::Vendida: return "VENDIDA";
+        case TipoEvento::Eliminada: return "ELIMINADA";
+    }
+    return "DESCONOCIDO";
+}
+
+NodoEvento::NodoEvento(TipoEvento tipo, std::string texto)
+    : tipo(tipo), texto(std::move(texto)) {
+}
 
 NodoAVL::NodoAVL(int idObra, std::string nombre, EstadoObra estado, int idArtista, int ordenEvaluacion)
     : idObra(idObra), nombre(std::move(nombre)), estado(estado), idArtista(idArtista),
       ordenEvaluacion(ordenEvaluacion) {
+    if (estado == EstadoObra::Aceptado) {
+        agregarEvento(TipoEvento::Aprobada, "Aprobada");
+    } else {
+        agregarEvento(TipoEvento::Rechazada, "Rechazada");
+    }
+}
+
+NodoAVL::~NodoAVL() {
+    while (primerEvento != nullptr) {
+        NodoEvento *siguiente = primerEvento->siguiente;
+        delete primerEvento;
+        primerEvento = siguiente;
+    }
+    ultimoEvento = nullptr;
+}
+
+void NodoAVL::agregarEvento(TipoEvento tipo, const std::string &texto) {
+    auto *nuevo = new NodoEvento(tipo, texto);
+    if (ultimoEvento == nullptr) {
+        primerEvento = nuevo;
+    } else {
+        ultimoEvento->siguiente = nuevo;
+    }
+    ultimoEvento = nuevo;
 }
 
 std::string NodoAVL::codigo() const {
@@ -30,6 +68,16 @@ std::string colorEstadoBitacora(EstadoObra estado) {
         case EstadoObra::Rechazado: return "#F28B82";
         default: return "#D9D9D9";
     }
+}
+
+std::string colorEvento(TipoEvento tipo) {
+    switch (tipo) {
+        case TipoEvento::Aprobada: return colorEstadoBitacora(EstadoObra::Aceptado);
+        case TipoEvento::Rechazada: return colorEstadoBitacora(EstadoObra::Rechazado);
+        case TipoEvento::Vendida: return "#8AB4F8";
+        case TipoEvento::Eliminada: return "#D9D9D9";
+    }
+    return "#D9D9D9";
 }
 
 // Funciones que trabajan sobre un subárbol. Las dejamos fuera de la clase porque solo las
@@ -210,6 +258,44 @@ const NodoAVL *ArbolAVL::registrarEvaluacion(const Obra &obra) {
 }
 
 // =============================================================================================
+// Eventos del Marketplace
+// =============================================================================================
+
+std::string ArbolAVL::motivoRechazoEvento(int idObra) const {
+    const NodoAVL *nodo = buscar(idObra);
+    if (nodo == nullptr) return "La obra " + Obra::formatearCodigo(idObra) + " no está en la bitácora";
+    switch (nodo->ultimoEvento->tipo) {
+        case TipoEvento::Aprobada: return "";
+        case TipoEvento::Rechazada: return "La obra " + nodo->codigo() + " fue rechazada";
+        case TipoEvento::Vendida: return "La obra " + nodo->codigo() + " ya se vendió";
+        case TipoEvento::Eliminada: return "El administrador ya eliminó la obra " + nodo->codigo();
+    }
+    return "La obra " + nodo->codigo() + " tiene un evento desconocido";
+}
+
+const NodoAVL *ArbolAVL::registrarEvento(int idObra, TipoEvento tipo, const std::string &texto) {
+    const std::string motivo = motivoRechazoEvento(idObra);
+    if (!motivo.empty()) {
+        throw std::invalid_argument(motivo);
+    }
+    // El nodo es nuestro; buscar lo devuelve const solo para proteger a quien consulta desde fuera.
+    auto *nodo = const_cast<NodoAVL *>(buscar(idObra));
+    nodo->agregarEvento(tipo, texto);
+    return nodo;
+}
+
+const NodoAVL *ArbolAVL::registrarVenta(int idObra, const std::string &artista, const std::string &comprador) {
+    if (soloEspacios(artista) || soloEspacios(comprador)) {
+        throw std::invalid_argument("La venta necesita el nombre del artista y el del comprador");
+    }
+    return registrarEvento(idObra, TipoEvento::Vendida, "vendida de " + artista + " a " + comprador);
+}
+
+const NodoAVL *ArbolAVL::registrarRetiro(int idObra) {
+    return registrarEvento(idObra, TipoEvento::Eliminada, "El admin ha eliminado la obra");
+}
+
+// =============================================================================================
 // Búsqueda
 // =============================================================================================
 
@@ -262,6 +348,14 @@ int ArbolAVL::contarPorEstado(EstadoObra estado) const {
     return total;
 }
 
+int ArbolAVL::contarPorUltimoEvento(TipoEvento tipo) const {
+    int total = 0;
+    recorrer(Recorrido::Inorden, [&](const NodoAVL &nodo) {
+        if (nodo.ultimoEvento->tipo == tipo) ++total;
+    });
+    return total;
+}
+
 int ArbolAVL::altura() const {
     return alturaDe(raizArbol);
 }
@@ -283,6 +377,10 @@ std::string ArbolAVL::recorridoJson(Recorrido recorrido, int sangria) const {
     json_ordenado obras = json_ordenado::array();
     int posicion = 0;
     recorrer(recorrido, [&](const NodoAVL &nodo) {
+        json_ordenado eventos = json_ordenado::array();
+        for (const NodoEvento *evento = nodo.primerEvento; evento != nullptr; evento = evento->siguiente) {
+            eventos.push_back({{"tipo", eventoAClave(evento->tipo)}, {"texto", evento->texto}});
+        }
         obras.push_back({
             {"posicion", ++posicion},
             {"id", nodo.idObra},
@@ -294,6 +392,7 @@ std::string ArbolAVL::recorridoJson(Recorrido recorrido, int sangria) const {
             {"ordenEvaluacion", nodo.ordenEvaluacion},
             {"altura", nodo.altura},
             {"factorEquilibrio", nodo.factorEquilibrio()},
+            {"eventos", eventos},
         });
     });
     return obras.dump(sangria);
@@ -323,9 +422,14 @@ namespace {
     // Igual que en el BST, cuando falta un hijo agregamos un nodo invisible en ese lado para que
     // Graphviz respete cuál es el izquierdo y cuál el derecho.
     void escribirNodo(std::ostringstream &dot, const NodoAVL *nodo) {
-        dot << "  " << idNodo(nodo) << " [fillcolor=\"" << colorEstadoBitacora(nodo->estado) << "\", label=\""
-            << nodo->codigo() << "\\n" << escaparDot(nodo->nombre) << "\\n" << estadoATexto(nodo->estado)
-            << "\\nFE: " << nodo->factorEquilibrio() << "\"];\n";
+        const NodoEvento *ultimo = nodo->ultimoEvento;
+        dot << "  " << idNodo(nodo) << " [fillcolor=\"" << colorEvento(ultimo->tipo) << "\", label=\""
+            << nodo->codigo() << "\\n" << escaparDot(nodo->nombre) << "\\n" << estadoATexto(nodo->estado);
+        // Si el último evento es la evaluación no lo repetimos: ya lo dice el estado.
+        if (ultimo != nodo->primerEvento) {
+            dot << "\\n" << escaparDot(ultimo->texto);
+        }
+        dot << "\\nFE: " << nodo->factorEquilibrio() << "\"];\n";
 
         if (nodo->izquierdo == nullptr && nodo->derecho == nullptr) return;
 
@@ -355,6 +459,8 @@ std::string ArbolAVL::generarDot(const std::string &titulo) const {
         << "         label=\"" << escaparDot(titulo) << "\\nObras evaluadas: " << totalObras
         << " (aceptadas: " << contarPorEstado(EstadoObra::Aceptado)
         << ", rechazadas: " << contarPorEstado(EstadoObra::Rechazado) << ") | Altura: " << altura()
+        << "\\nVendidas: " << contarPorUltimoEvento(TipoEvento::Vendida)
+        << " | Eliminadas por el admin: " << contarPorUltimoEvento(TipoEvento::Eliminada)
         << "\\nFE = altura(der) - altura(izq) | Rotaciones: " << conteoRotaciones.total() << "\"];\n";
     dot << "  node [shape=box, style=\"rounded,filled\", fontname=\"Helvetica\", fontsize=10, color=\"#555555\"];\n";
     dot << "  edge [arrowsize=0.6, penwidth=1.1, color=\"#3C6E9F\"];\n\n";
@@ -364,8 +470,11 @@ std::string ArbolAVL::generarDot(const std::string &titulo) const {
     dot << "    label=\"Estado de la obra\"; fontsize=11; style=\"rounded\"; color=\"#AAAAAA\";\n";
     dot << "    L_aceptado [fillcolor=\"" << colorEstadoBitacora(EstadoObra::Aceptado) << "\", label=\"Aceptado\"];\n";
     dot << "    L_rechazado [fillcolor=\"" << colorEstadoBitacora(EstadoObra::Rechazado) << "\", label=\"Rechazado\"];\n";
-    dot << "    { rank=same; L_aceptado; L_rechazado; }\n";
-    dot << "    L_aceptado -> L_rechazado [style=invis];\n";
+    dot << "    L_vendida [fillcolor=\"" << colorEvento(TipoEvento::Vendida) << "\", label=\"Vendida\"];\n";
+    dot << "    L_eliminada [fillcolor=\"" << colorEvento(TipoEvento::Eliminada)
+        << "\", label=\"Eliminada por el admin\"];\n";
+    dot << "    { rank=same; L_aceptado; L_rechazado; L_vendida; L_eliminada; }\n";
+    dot << "    L_aceptado -> L_rechazado -> L_vendida -> L_eliminada [style=invis];\n";
     dot << "  }\n\n";
 
     if (raizArbol == nullptr) {

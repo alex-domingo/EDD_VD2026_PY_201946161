@@ -31,6 +31,7 @@ int main() {
     probarTablaHash(contador);
     probarArbolB(contador);
     probarGrafoDirigido(contador);
+    probarSituacionComercial(contador);
     probarIntegrales(contador);
     probarSinNodosVivos(contador);
 

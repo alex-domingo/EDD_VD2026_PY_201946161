@@ -27,10 +27,40 @@
 // Factor de equilibrio: FE = altura(derecho) - altura(izquierdo). Un nodo está balanceado si
 // su FE es -1, 0 o 1.
 //
+// Cada nodo tiene además una lista enlazada con lo que le pasó a la obra (Fase 2):
+//
+//   [ART-004] ──> (Aprobada) ──> (vendida de Jens a Alejandra)
+//
+// Como el árbol no admite ids repetidos, una venta o un retiro no inserta otro nodo: agrega un
+// evento al que ya existe. Por eso no cambia la forma del árbol ni su balance.
+//
 // El nodo guarda una COPIA de los datos de la obra, no un puntero a ella: la bitácora es un
 // historial y debe sobrevivir aunque luego se elimine al artista y su cartera (Fase 6).
 // Igual que en las otras estructuras, solo usamos punteros propios.
 // ---------------------------------------------------------------------------------------------
+
+// Lo que le puede pasar a una obra. El primer evento siempre es Aprobada o Rechazada, y solo una
+// obra aprobada puede tener uno más: Vendida o Eliminada.
+enum class TipoEvento {
+    Aprobada,
+    Rechazada,
+    Vendida,
+    // El administrador la quitó del Marketplace.
+    Eliminada
+};
+
+// Clave para el JSON: "APROBADA", "RECHAZADA", "VENDIDA", "ELIMINADA".
+std::string eventoAClave(TipoEvento tipo);
+
+// Nodo de la lista de eventos de una obra, del más antiguo al más reciente.
+struct NodoEvento : ContadorInstancias<NodoEvento> {
+    TipoEvento tipo;
+    // Guardamos los nombres dentro del texto: el historial sigue completo si eliminan al artista.
+    std::string texto;
+    NodoEvento *siguiente = nullptr;
+
+    NodoEvento(TipoEvento tipo, std::string texto);
+};
 
 struct NodoAVL : ContadorInstancias<NodoAVL> {
     // Id de la obra (el mismo de la Lista de Listas); es la clave del árbol.
@@ -47,7 +77,20 @@ struct NodoAVL : ContadorInstancias<NodoAVL> {
     NodoAVL *izquierdo = nullptr;
     NodoAVL *derecho = nullptr;
 
+    // Extremos de la lista de eventos. Nunca está vacía: el constructor agrega la evaluación.
+    NodoEvento *primerEvento = nullptr;
+    NodoEvento *ultimoEvento = nullptr;
+
     NodoAVL(int idObra, std::string nombre, EstadoObra estado, int idArtista, int ordenEvaluacion);
+    // Liberamos los eventos. Los hijos los libera el árbol.
+    ~NodoAVL();
+
+    // El nodo es dueño de sus eventos: no permitimos copias superficiales.
+    NodoAVL(const NodoAVL &) = delete;
+    NodoAVL &operator=(const NodoAVL &) = delete;
+
+    // Agregamos un evento al final de la lista.
+    void agregarEvento(TipoEvento tipo, const std::string &texto);
 
     // ART-001, ART-042, ...
     std::string codigo() const;
@@ -94,6 +137,19 @@ public:
     // o una cadena vacía si todo está bien.
     std::string motivoRechazo(int idObra, const std::string &nombre, EstadoObra estado) const;
 
+    // ----- Eventos del Marketplace -----
+
+    // Agregamos "vendida de [artista] a [comprador]" al nodo de la obra y lo devolvemos.
+    // Lanzamos std::invalid_argument (con el motivo) si no se puede registrar o falta un nombre.
+    const NodoAVL *registrarVenta(int idObra, const std::string &artista, const std::string &comprador);
+
+    // Agregamos "El admin ha eliminado la obra". Validamos igual que en la venta.
+    const NodoAVL *registrarRetiro(int idObra);
+
+    // Revisamos si la obra puede recibir una venta o un retiro: debe estar en la bitácora, aprobada
+    // y sin otro evento posterior. Devolvemos el motivo del rechazo o una cadena vacía.
+    std::string motivoRechazoEvento(int idObra) const;
+
     // Liberamos todos los nodos y reiniciamos los contadores.
     // La bitácora no tiene eliminación individual: es un historial.
     void limpiar();
@@ -115,6 +171,8 @@ public:
     int cantidad() const;
     // Cuántas obras de la bitácora tienen ese estado (Aceptado o Rechazado).
     int contarPorEstado(EstadoObra estado) const;
+    // Cuántas obras tienen ese evento como el más reciente.
+    int contarPorUltimoEvento(TipoEvento tipo) const;
     // Altura en niveles: 0 si está vacío y 1 si solo tiene la raíz. La leemos del nodo raíz: O(1).
     int altura() const;
     const NodoAVL *raiz() const;
@@ -123,13 +181,14 @@ public:
     // ----- JSON (para la API) -----
 
     // Arreglo con las obras en el orden del recorrido: posición, id, código, nombre, estado,
-    // artista, orden de evaluación, altura y factor de equilibrio.
+    // artista, orden de evaluación, altura, factor de equilibrio y eventos.
     std::string recorridoJson(Recorrido recorrido = Recorrido::Inorden, int sangria = 2) const;
 
     // ----- Graphviz -----
 
     // Generamos el DOT del árbol: cada nodo muestra el código ART-xxx, el nombre, el estado y
-    // el FE; verde si la obra fue aceptada y rojo si fue rechazada.
+    // el FE; verde si la obra fue aceptada y rojo si fue rechazada. Si se vendió o la eliminó el
+    // administrador, mostramos también ese evento y el nodo cambia de color.
     std::string generarDot(const std::string &titulo = "Bitácora de Arte (AVL)") const;
 
 private:
@@ -138,9 +197,13 @@ private:
     // Último orden de evaluación asignado; el siguiente será este + 1.
     int ultimoOrden = 0;
     ConteoRotaciones conteoRotaciones;
+
+    // Agregamos una venta o un retiro al nodo de la obra, después de validarlo.
+    const NodoAVL *registrarEvento(int idObra, TipoEvento tipo, const std::string &texto);
 };
 
 // Colores del reporte, para reutilizarlos en la leyenda y en el frontend si hace falta.
 std::string colorEstadoBitacora(EstadoObra estado);
+std::string colorEvento(TipoEvento tipo);
 
 #endif // PIXEL_CANVAS_PRO_ARBOL_AVL_H
