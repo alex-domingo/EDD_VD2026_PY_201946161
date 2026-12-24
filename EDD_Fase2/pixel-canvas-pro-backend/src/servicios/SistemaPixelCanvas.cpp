@@ -509,6 +509,42 @@ const Cliente &SistemaPixelCanvas::desbloquearCliente(int idAdministrador, const
     return cliente;
 }
 
+std::string SistemaPixelCanvas::clientesJson(int idAdministrador) const {
+    exigirAdministrador(idAdministrador);
+    json_ordenado clientes = json_ordenado::array();
+    tablaClientes.recorrer([&](int casilla, const Cliente &cliente) {
+        json_ordenado datos = json_ordenado::parse(clienteJson(cliente, -1));
+        datos["casilla"] = casilla;
+        clientes.push_back(datos);
+    });
+    return clientes.dump(2);
+}
+
+std::string SistemaPixelCanvas::metricasClientesJson(int idAdministrador) const {
+    exigirAdministrador(idAdministrador);
+    const MetricasTablaHash metricas = tablaClientes.metricas();
+    // Una posición por casilla, también las vacías: así se ve cómo se reparten las claves.
+    json_ordenado distribucion = json_ordenado::array();
+    for (int i = 0; i < metricas.capacidad; ++i) distribucion.push_back(0);
+    int bloqueados = 0;
+    tablaClientes.recorrer([&](int casilla, const Cliente &cliente) {
+        distribucion[casilla] = distribucion[casilla].get<int>() + 1;
+        if (cliente.bloqueado) ++bloqueados;
+    });
+    const json_ordenado datos = {
+        {"cantidad", metricas.cantidad},
+        {"capacidad", metricas.capacidad},
+        {"factorCarga", metricas.factorCarga},
+        {"factorCargaMaximo", TablaHash::FACTOR_CARGA_MAXIMO},
+        {"colisiones", metricas.colisiones},
+        {"casillasOcupadas", metricas.casillasOcupadas},
+        {"cadenaMasLarga", metricas.cadenaMasLarga},
+        {"bloqueados", bloqueados},
+        {"distribucion", distribucion},
+    };
+    return datos.dump(2);
+}
+
 // =============================================================================================
 // Red vial
 // =============================================================================================
@@ -530,6 +566,14 @@ bool SistemaPixelCanvas::registrarRuta(int idAdministrador, const std::string &o
     } catch (const std::invalid_argument &error) {
         throw ErrorSistema(TipoError::DatosInvalidos, error.what());
     }
+}
+
+std::string SistemaPixelCanvas::departamentosJson() const {
+    json_ordenado nombres = json_ordenado::array();
+    grafoRutas.recorrerDepartamentos([&](const NodoDepartamento &departamento) {
+        nombres.push_back(departamento.nombre);
+    });
+    return nombres.dump(2);
 }
 
 const NodoDepartamento &SistemaPixelCanvas::exigirDepartamento(const std::string &nombre) const {
@@ -770,6 +814,17 @@ std::string SistemaPixelCanvas::usuarioJson(const Usuario &usuario, int sangria)
         datos["obrasAprobadas"] = aprobadas;
         datos["totalObras"] = usuario.cartera != nullptr ? usuario.cartera->cantidadObras : 0;
     }
+    return datos.dump(sangria);
+}
+
+std::string SistemaPixelCanvas::clienteJson(const Cliente &cliente, int sangria) {
+    const json_ordenado datos = {
+        {"dpi", cliente.dpi},
+        {"nombre", cliente.nombre},
+        {"rol", rolAClave(Cliente::ROL)},
+        {"rolTexto", rolATexto(Cliente::ROL)},
+        {"bloqueado", cliente.bloqueado},
+    };
     return datos.dump(sangria);
 }
 

@@ -33,6 +33,7 @@ int main() {
     probarGrafoDirigido(contador);
     probarSituacionComercial(contador);
     probarMarketplace(contador);
+    probarApiMarketplace(contador);
     probarIntegrales(contador);
     probarSinNodosVivos(contador);
 

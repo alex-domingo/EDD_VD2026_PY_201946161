@@ -14,7 +14,7 @@ namespace {
     using json = nlohmann::json;
     using json_ordenado = nlohmann::ordered_json;
 
-    const char *const VERSION_API = "0.7.0";
+    const char *const VERSION_API = "2.7.0";
 
     // Orígenes desde los que aceptamos peticiones del navegador: el servidor de desarrollo de Angular.
     // Incluimos las dos formas de escribir la dirección local porque el navegador las trata como orígenes distintos.
@@ -174,6 +174,23 @@ namespace {
         return enteroDeTexto(peticion.get_param_value(nombre), "\"" + nombre + "\"");
     }
 
+    // Leemos una cantidad (precio o distancia) como texto, venga como número o entre comillas, para
+    // que la interpreten leerQuetzales o leerKilometros sin pasar por un double.
+    std::string cantidadDe(const json &cuerpo, const char *campo) {
+        if (tieneCampo(cuerpo, campo) && cuerpo[campo].is_number()) {
+            return cuerpo[campo].dump();
+        }
+        return textoDe(cuerpo, campo);
+    }
+
+    // Precio opcional de la consulta, en quetzales. Si falta o viene vacío (el filtro sin llenar),
+    // devolvemos el valor predeterminado.
+    long long precioDeConsulta(const httplib::Request &peticion, const std::string &nombre,
+                               long long predeterminado) {
+        const std::string texto = peticion.get_param_value(nombre);
+        return texto.empty() ? predeterminado : leerQuetzales(texto);
+    }
+
     // Sacamos el token de "Authorization: Bearer <token>". Devolvemos "" si no viene.
     std::string tokenDe(const httplib::Request &peticion) {
         const std::string cabecera = peticion.get_header_value("Authorization");
@@ -200,12 +217,16 @@ namespace {
         return json_ordenado::parse(SistemaPixelCanvas::usuarioJson(usuario));
     }
 
+    json_ordenado clienteJson(const Cliente &cliente) {
+        return json_ordenado::parse(SistemaPixelCanvas::clienteJson(cliente));
+    }
+
     // Respuesta de login y registro: el token para las siguientes peticiones y los datos del usuario.
     json_ordenado sesionJson(const std::string &token, const Usuario &usuario) {
         return {{"token", token}, {"usuario", usuarioJson(usuario)}};
     }
 
-    // El nodo que entró a la bitácora al evaluar una obra.
+    // El nodo de la bitácora que cambió, con lo último que le pasó a la obra.
     json_ordenado nodoBitacoraJson(const NodoAVL &nodo) {
         return {
             {"id", nodo.idObra},
@@ -217,6 +238,7 @@ namespace {
             {"ordenEvaluacion", nodo.ordenEvaluacion},
             {"altura", nodo.altura},
             {"factorEquilibrio", nodo.factorEquilibrio()},
+            {"ultimoEvento", {{"tipo", eventoAClave(nodo.ultimoEvento->tipo)}, {"texto", nodo.ultimoEvento->texto}}},
         };
     }
 
@@ -261,6 +283,9 @@ ServidorApi::ServidorApi(std::string host, int puerto)
     registrarRutasUsuarios();
     registrarRutasObras();
     registrarRutasReportes();
+    registrarRutasClientes();
+    registrarRutasRedVial();
+    registrarRutasMarketplace();
 }
 
 bool ServidorApi::iniciar() {
@@ -308,7 +333,7 @@ httplib::Server::Handler ServidorApi::publica(ManejadorPublico manejador) {
     };
 }
 
-httplib::Server::Handler ServidorApi::protegida(ManejadorProtegido manejador) {
+httplib::Server::Handler ServidorApi::conSesion(ManejadorConSesion manejador) {
     return [this, manejador = std::move(manejador)](const httplib::Request &peticion, httplib::Response &respuesta) {
         std::lock_guard<std::mutex> bloqueo(candado);
 
@@ -319,24 +344,46 @@ httplib::Server::Handler ServidorApi::protegida(ManejadorProtegido manejador) {
                            "\"Authorization: Bearer <token>\"");
             return;
         }
+        // Al eliminar a un artista o bloquear a un cliente cerramos sus sesiones, así que toda
+        // sesión que encontramos aquí es de una cuenta que existe y puede usarse.
         const NodoSesion *sesion = sesiones.buscarSesion(token);
-        // Estas rutas son del administrador y los artistas. La sesión de un cliente es válida, así
-        // que no la cerramos: solo le respondemos que no tiene permiso.
-        if (sesion != nullptr && sesion->rol == Rol::Cliente) {
-            responderError(respuesta, 403, "SIN_PERMISO", "Esta operación no está disponible para clientes");
-            return;
-        }
-        // La sesión guarda el id; buscamos al usuario en el BST en cada petición. Si ya no existe
-        // (lo eliminaron), cerramos esa sesión.
-        const Usuario *usuario = sesion == nullptr ? nullptr : sistema.usuarios().buscar(std::stoi(sesion->clave));
-        if (usuario == nullptr) {
-            sesiones.cerrarSesion(token);
+        if (sesion == nullptr) {
             responderError(respuesta, 401, "SESION_INVALIDA",
                            "La sesión no existe o ya se cerró; iniciamos sesión de nuevo");
             return;
         }
-        ejecutarSeguro(respuesta, [&] { manejador(peticion, respuesta, *usuario); });
+        ejecutarSeguro(respuesta, [&] { manejador(peticion, respuesta, *sesion); });
     };
+}
+
+httplib::Server::Handler ServidorApi::protegida(ManejadorProtegido manejador) {
+    return conSesion([this, manejador = std::move(manejador)](const httplib::Request &peticion,
+                                                              httplib::Response &respuesta,
+                                                              const NodoSesion &sesion) {
+        if (sesion.rol == Rol::Cliente) {
+            throw ErrorSistema(TipoError::SinPermiso, "Esta operación no está disponible para clientes");
+        }
+        // La sesión guarda el id; buscamos al usuario en el BST en cada petición.
+        manejador(peticion, respuesta, *sistema.usuarios().buscar(std::stoi(sesion.clave)));
+    });
+}
+
+httplib::Server::Handler ServidorApi::soloCliente(ManejadorCliente manejador) {
+    return conSesion([this, manejador = std::move(manejador)](const httplib::Request &peticion,
+                                                              httplib::Response &respuesta,
+                                                              const NodoSesion &sesion) {
+        if (sesion.rol != Rol::Cliente) {
+            throw ErrorSistema(TipoError::SinPermiso, "Esta operación es solo para clientes");
+        }
+        manejador(peticion, respuesta, *sistema.clientes().buscar(sesion.clave));
+    });
+}
+
+std::string ServidorApi::cuentaJson(const NodoSesion &sesion) const {
+    if (sesion.rol == Rol::Cliente) {
+        return SistemaPixelCanvas::clienteJson(*sistema.clientes().buscar(sesion.clave));
+    }
+    return SistemaPixelCanvas::usuarioJson(*sistema.usuarios().buscar(std::stoi(sesion.clave)));
 }
 
 // =============================================================================================
@@ -426,6 +473,18 @@ void ServidorApi::registrarRutasSesion() {
         responderJson(respuesta, sesionJson(sesiones.crearSesion(usuario.rol, std::to_string(usuario.id)), usuario));
     }));
 
+    // Login de un cliente en la Tabla Hash: { dpi, contrasena } -> { token, usuario }. Una cuenta
+    // bloqueada responde 403 CUENTA_BLOQUEADA.
+    servidor.Post("/api/auth/login-cliente", publica([this](const httplib::Request &peticion,
+                                                            httplib::Response &respuesta) {
+        const json cuerpo = leerObjeto(peticion);
+        const Cliente &cliente = sistema.iniciarSesionCliente(textoDe(cuerpo, "dpi"), textoDe(cuerpo, "contrasena"));
+        responderJson(respuesta, json_ordenado{
+            {"token", sesiones.crearSesion(Cliente::ROL, cliente.dpi)},
+            {"usuario", clienteJson(cliente)},
+        });
+    }));
+
     // Registro autónomo de artistas: { nombre, correo, contrasena } -> 201 { token, usuario }.
     // Abrimos la sesión de una vez para que el artista entre directo a su galería.
     servidor.Post("/api/auth/registro", publica([this](const httplib::Request &peticion, httplib::Response &respuesta) {
@@ -436,13 +495,13 @@ void ServidorApi::registrarRutasSesion() {
     }));
 
     // Datos de quien tiene la sesión (Angular lo usa al recargar la página).
-    servidor.Get("/api/auth/sesion", protegida([](const httplib::Request &, httplib::Response &respuesta,
-                                                  const Usuario &usuario) {
-        responderJson(respuesta, json_ordenado{{"usuario", usuarioJson(usuario)}});
+    servidor.Get("/api/auth/sesion", conSesion([this](const httplib::Request &, httplib::Response &respuesta,
+                                                      const NodoSesion &sesion) {
+        responderJson(respuesta, json_ordenado{{"usuario", json_ordenado::parse(cuentaJson(sesion))}});
     }));
 
-    servidor.Post("/api/auth/logout", protegida([this](const httplib::Request &peticion, httplib::Response &respuesta,
-                                                       const Usuario &) {
+    servidor.Post("/api/auth/logout", conSesion([this](const httplib::Request &peticion, httplib::Response &respuesta,
+                                                       const NodoSesion &) {
         sesiones.cerrarSesion(tokenDe(peticion));
         responderJson(respuesta, json_ordenado{{"mensaje", "Sesión cerrada"}});
     }));
@@ -696,6 +755,30 @@ void ServidorApi::registrarRutasReportes() {
         responderReporte(peticion, respuesta, sistema.reporteLienzo(usuario.id, enteroDeRuta(peticion, "idObra")));
     }));
 
+    // Los tres reportes de la Fase 2.
+    servidor.Get("/api/reportes/arbol-b", protegida([this](const httplib::Request &peticion,
+                                                           httplib::Response &respuesta, const Usuario &usuario) {
+        responderReporte(peticion, respuesta, sistema.reporteMarketplace(usuario.id));
+    }));
+
+    servidor.Get("/api/reportes/tabla-hash", protegida([this](const httplib::Request &peticion,
+                                                              httplib::Response &respuesta, const Usuario &usuario) {
+        responderReporte(peticion, respuesta, sistema.reporteClientes(usuario.id));
+    }));
+
+    servidor.Get("/api/reportes/red-vial", protegida([this](const httplib::Request &peticion,
+                                                            httplib::Response &respuesta, const Usuario &usuario) {
+        responderReporte(peticion, respuesta, sistema.reporteRedVial(usuario.id));
+    }));
+
+    // La red vial con la ruta de una compra resaltada. Solo la ve quien compró.
+    servidor.Get("/api/reportes/compra/:idCompra", soloCliente([this](const httplib::Request &peticion,
+                                                                      httplib::Response &respuesta,
+                                                                      const Cliente &cliente) {
+        responderReporte(peticion, respuesta,
+                         sistema.reporteRutaCompra(cliente.dpi, enteroDeRuta(peticion, "idCompra")));
+    }));
+
     // /api/recorridos/bst/in, /api/recorridos/avl/post, ... para la tabla de recorridos.
     servidor.Get("/api/recorridos/:estructura/:tipo", protegida([this](const httplib::Request &peticion,
                                                                        httplib::Response &respuesta,
@@ -716,5 +799,159 @@ void ServidorApi::registrarRutasReportes() {
             {"recorrido", recorridoATexto(recorrido)},
             {"elementos", json_ordenado::parse(elementos)},
         });
+    }));
+}
+
+// =============================================================================================
+// Clientes de la Tabla Hash (administrador)
+// =============================================================================================
+
+void ServidorApi::registrarRutasClientes() {
+    servidor.Get("/api/clientes", protegida([this](const httplib::Request &, httplib::Response &respuesta,
+                                                   const Usuario &usuario) {
+        responderTextoJson(respuesta, sistema.clientesJson(usuario.id));
+    }));
+
+    servidor.Get("/api/clientes/metricas", protegida([this](const httplib::Request &, httplib::Response &respuesta,
+                                                            const Usuario &usuario) {
+        responderTextoJson(respuesta, sistema.metricasClientesJson(usuario.id));
+    }));
+
+    // El cuerpo es el contenido del archivo del enunciado: [{ dpi, nombre, password }].
+    servidor.Post("/api/clientes/carga-masiva", protegida([this](const httplib::Request &peticion,
+                                                                 httplib::Response &respuesta,
+                                                                 const Usuario &usuario) {
+        responderTextoJson(respuesta, sistema.cargarClientesJson(usuario.id, peticion.body).reporteJson);
+    }));
+
+    // Bloqueamos la cuenta y cerramos sus sesiones: si el cliente estaba dentro, su siguiente
+    // petición responde 401 y la interfaz lo regresa al login.
+    servidor.Post("/api/clientes/:dpi/bloquear", protegida([this](const httplib::Request &peticion,
+                                                                  httplib::Response &respuesta,
+                                                                  const Usuario &usuario) {
+        const Cliente &cliente = sistema.bloquearCliente(usuario.id, peticion.path_params.at("dpi"));
+        const int sesionesCerradas = sesiones.cerrarSesionesDe(Cliente::ROL, cliente.dpi);
+        responderJson(respuesta, json_ordenado{
+            {"cliente", clienteJson(cliente)},
+            {"sesionesCerradas", sesionesCerradas},
+        });
+    }));
+
+    servidor.Post("/api/clientes/:dpi/desbloquear", protegida([this](const httplib::Request &peticion,
+                                                                     httplib::Response &respuesta,
+                                                                     const Usuario &usuario) {
+        const Cliente &cliente = sistema.desbloquearCliente(usuario.id, peticion.path_params.at("dpi"));
+        responderJson(respuesta, json_ordenado{{"cliente", clienteJson(cliente)}});
+    }));
+}
+
+// =============================================================================================
+// Red vial
+// =============================================================================================
+
+void ServidorApi::registrarRutasRedVial() {
+    // Los nombres para elegir el origen de una obra o el destino de una compra.
+    servidor.Get("/api/departamentos", conSesion([this](const httplib::Request &, httplib::Response &respuesta,
+                                                        const NodoSesion &) {
+        responderTextoJson(respuesta, sistema.departamentosJson());
+    }));
+
+    // El cuerpo es el .txt tal cual, con una ruta por línea: "origen, destino, distancia en km".
+    // Hay que mandar los bytes del archivo sin convertirlos a texto antes, porque el grafo reconoce
+    // si se guardó en UTF-8 o en ANSI.
+    servidor.Post("/api/rutas/carga-masiva", protegida([this](const httplib::Request &peticion,
+                                                              httplib::Response &respuesta, const Usuario &usuario) {
+        responderTextoJson(respuesta, sistema.cargarRutasTxt(usuario.id, peticion.body).reporteJson);
+    }));
+
+    // Registro manual: { origen, destino, distancia } con la distancia en km. Respondemos 201 si la
+    // ruta es nueva y 200 si ya existía y solo cambió su distancia.
+    servidor.Post("/api/rutas", protegida([this](const httplib::Request &peticion, httplib::Response &respuesta,
+                                                 const Usuario &usuario) {
+        const json cuerpo = leerObjeto(peticion);
+        const std::string origen = textoDe(cuerpo, "origen");
+        const std::string destino = textoDe(cuerpo, "destino");
+        const long long metros = leerKilometros(cantidadDe(cuerpo, "distancia"));
+        const bool nueva = sistema.registrarRuta(usuario.id, origen, destino, metros);
+        // Respondemos los nombres como quedaron en la red, no como se escribieron en el formulario.
+        responderJson(respuesta, json_ordenado{
+            {"nueva", nueva},
+            {"origen", sistema.redVial().buscarDepartamento(origen)->nombre},
+            {"destino", sistema.redVial().buscarDepartamento(destino)->nombre},
+            {"distanciaMetros", metros},
+            {"distanciaTexto", formatearKilometros(metros)},
+        }, nueva ? 201 : 200);
+    }));
+}
+
+// =============================================================================================
+// Marketplace y compras
+// =============================================================================================
+
+void ServidorApi::registrarRutasMarketplace() {
+    // Catálogo de menor a mayor precio. El rango es opcional, en quetzales e incluye los extremos:
+    // /api/marketplace?minimo=25&maximo=100.50
+    servidor.Get("/api/marketplace", conSesion([this](const httplib::Request &peticion, httplib::Response &respuesta,
+                                                      const NodoSesion &) {
+        const long long minimo = precioDeConsulta(peticion, "minimo", 0);
+        const long long maximo = precioDeConsulta(peticion, "maximo", ArbolB::SIN_PRECIO_MAXIMO);
+        responderTextoJson(respuesta, sistema.catalogoJson(minimo, maximo));
+    }));
+
+    // Detalle con el lienzo. Un cliente ve las obras en venta y las que ya compró.
+    servidor.Get("/api/marketplace/:id", conSesion([this](const httplib::Request &peticion,
+                                                          httplib::Response &respuesta, const NodoSesion &sesion) {
+        const int idObra = enteroDeRuta(peticion, "id");
+        responderTextoJson(respuesta, sesion.rol == Rol::Cliente
+                                          ? sistema.obraParaClienteJson(sesion.clave, idObra)
+                                          : sistema.obraJson(std::stoi(sesion.clave), idObra));
+    }));
+
+    // El artista pone en venta una obra aceptada: { precio, departamento } con el precio en quetzales.
+    servidor.Post("/api/obras/:id/publicar", protegida([this](const httplib::Request &peticion,
+                                                              httplib::Response &respuesta, const Usuario &usuario) {
+        const int idObra = enteroDeRuta(peticion, "id");
+        const json cuerpo = leerObjeto(peticion);
+        const long long precio = leerQuetzales(cantidadDe(cuerpo, "precio"));
+        sistema.publicarObra(usuario.id, idObra, precio, textoDe(cuerpo, "departamento"));
+        responderTextoJson(respuesta, sistema.obraJson(usuario.id, idObra));
+    }));
+
+    // El administrador retira una publicación. Respondemos el nodo de la bitácora que cambió.
+    servidor.Delete("/api/marketplace/:id", protegida([this](const httplib::Request &peticion,
+                                                             httplib::Response &respuesta, const Usuario &usuario) {
+        const int idObra = enteroDeRuta(peticion, "id");
+        const NodoAVL &nodo = sistema.retirarPublicacion(usuario.id, idObra);
+        responderJson(respuesta, json_ordenado{
+            {"mensaje", "Obra " + Obra::formatearCodigo(idObra) + " retirada del Marketplace"},
+            {"id", idObra},
+            {"bitacora", nodoBitacoraJson(nodo)},
+        });
+    }));
+
+    // Ruta y distancia del envío sin comprar: /api/marketplace/3/envio?destino=Petén. Si no hay
+    // forma de llegar respondemos 409 FUERA_DE_COBERTURA.
+    servidor.Get("/api/marketplace/:id/envio", soloCliente([this](const httplib::Request &peticion,
+                                                                  httplib::Response &respuesta,
+                                                                  const Cliente &cliente) {
+        const RutaMinima ruta = sistema.cotizarEnvio(cliente.dpi, enteroDeRuta(peticion, "id"),
+                                                     peticion.get_param_value("destino"));
+        responderTextoJson(respuesta, SistemaPixelCanvas::rutaJson(ruta));
+    }));
+
+    // Compra: { destino } -> 201 con la compra y su ruta.
+    servidor.Post("/api/marketplace/:id/comprar", soloCliente([this](const httplib::Request &peticion,
+                                                                     httplib::Response &respuesta,
+                                                                     const Cliente &cliente) {
+        const int idObra = enteroDeRuta(peticion, "id");
+        const json cuerpo = leerObjeto(peticion);
+        const Compra &compra = sistema.comprarObra(cliente.dpi, idObra, textoDe(cuerpo, "destino"));
+        responderTextoJson(respuesta, SistemaPixelCanvas::compraJson(compra), 201);
+    }));
+
+    // Compras del cliente que tiene la sesión.
+    servidor.Get("/api/compras", soloCliente([this](const httplib::Request &, httplib::Response &respuesta,
+                                                    const Cliente &cliente) {
+        responderTextoJson(respuesta, sistema.comprasJson(cliente.dpi));
     }));
 }

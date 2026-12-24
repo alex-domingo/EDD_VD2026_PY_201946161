@@ -18,7 +18,11 @@
 // cabeceras CORS. Cada ruta solo traduce la petición a una llamada de SistemaPixelCanvas y su
 // resultado (o su ErrorSistema) a una respuesta JSON; las reglas de negocio viven en el sistema.
 //
-//   Angular ──HTTP──> ServidorApi ──(id del token)──> SistemaPixelCanvas ──> BST, Lista, AVL
+//   Angular ──HTTP──> ServidorApi ──(id o DPI del token)──> SistemaPixelCanvas ──> estructuras
+//
+// Cada token guarda el rol de su dueño. Los administradores y artistas entran con su correo y los
+// clientes con su DPI, así que hay un envoltorio para las rutas de cada grupo y otro para las que
+// sirven a cualquier cuenta.
 //
 // cpp-httplib atiende cada petición en un hilo distinto y nuestras estructuras no son seguras
 // entre hilos, así que todas las rutas toman el mismo mutex antes de tocar el sistema.
@@ -68,14 +72,26 @@ private:
 
     // Ruta que no necesita sesión (salud, login, registro).
     using ManejadorPublico = std::function<void(const httplib::Request &, httplib::Response &)>;
-    // Ruta que necesita sesión: recibe al usuario dueño del token.
+    // Ruta del administrador y los artistas: recibe al usuario dueño del token.
     using ManejadorProtegido =
         std::function<void(const httplib::Request &, httplib::Response &, const Usuario &)>;
+    // Ruta de los clientes: recibe al cliente dueño del token.
+    using ManejadorCliente =
+        std::function<void(const httplib::Request &, httplib::Response &, const Cliente &)>;
+    // Ruta para cualquier cuenta con sesión: recibe la sesión, que dice el rol y la clave.
+    using ManejadorConSesion =
+        std::function<void(const httplib::Request &, httplib::Response &, const NodoSesion &)>;
 
     // Envolvemos cada ruta para tomar el mutex y traducir las excepciones a códigos HTTP.
     httplib::Server::Handler publica(ManejadorPublico manejador);
     // Además validamos el token de "Authorization: Bearer ..." y respondemos 401 si falta o no existe.
+    httplib::Server::Handler conSesion(ManejadorConSesion manejador);
+    // Y además revisamos el rol: respondemos 403 si la ruta es de otro grupo de cuentas.
     httplib::Server::Handler protegida(ManejadorProtegido manejador);
+    httplib::Server::Handler soloCliente(ManejadorCliente manejador);
+
+    // Datos de la cuenta dueña de una sesión: { "rol": "ADMIN" | "ARTISTA" | "CLIENTE", ... }.
+    std::string cuentaJson(const NodoSesion &sesion) const;
 
     void configurarCors();
     void configurarErrores();
@@ -85,6 +101,10 @@ private:
     void registrarRutasUsuarios();
     void registrarRutasObras();
     void registrarRutasReportes();
+    // Rutas de la Fase 2.
+    void registrarRutasClientes();
+    void registrarRutasRedVial();
+    void registrarRutasMarketplace();
 };
 
 #endif // PIXEL_CANVAS_PRO_SERVIDOR_API_H
