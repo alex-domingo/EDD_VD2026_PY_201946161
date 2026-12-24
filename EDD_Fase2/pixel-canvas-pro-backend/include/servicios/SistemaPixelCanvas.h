@@ -187,12 +187,20 @@ public:
     const Cliente &bloquearCliente(int idAdministrador, const std::string &dpi);
     const Cliente &desbloquearCliente(int idAdministrador, const std::string &dpi);
 
+    // Todos los clientes por casilla, en el mismo orden que el reporte de la Tabla Hash.
+    std::string clientesJson(int idAdministrador) const;
+    // Factor de carga, colisiones y cuántos clientes hay en cada casilla.
+    std::string metricasClientesJson(int idAdministrador) const;
+
     // ----- Red vial (administrador) -----
 
     // Archivo .txt con una ruta por línea: "origen, destino, distancia en km".
     ResultadoCarga cargarRutasTxt(int idAdministrador, const std::string &contenido);
     // Registro manual. Devolvemos false si la ruta ya existía y solo cambió su distancia.
     bool registrarRuta(int idAdministrador, const std::string &origen, const std::string &destino, long long metros);
+    // Nombres de los departamentos, en el orden en que se cargaron. Cualquier cuenta los necesita:
+    // el artista elige el origen de su obra y el cliente, su destino.
+    std::string departamentosJson() const;
 
     // ----- Marketplace -----
 
@@ -243,6 +251,8 @@ public:
 
     // Datos públicos del usuario (nunca la contraseña), con sus obras aprobadas y semáforo.
     static std::string usuarioJson(const Usuario &usuario, int sangria = 2);
+    // Datos públicos del cliente, también sin la contraseña.
+    static std::string clienteJson(const Cliente &cliente, int sangria = 2);
     // Distancia total, camino en texto y cada parada con sus metros acumulados.
     static std::string rutaJson(const RutaMinima &ruta, int sangria = 2);
     static std::string compraJson(const Compra &compra, int sangria = 2);

@@ -1,4 +1,4 @@
-# Colección de peticiones de la API REST de PixelCanvas Pro (Fase 7).
+# Colección de peticiones de la API REST de PixelCanvas Pro (Fases 1 y 2).
 #
 # La abrimos en CLion con el cliente HTTP integrado: primero ejecutamos el objetivo
 # "pixel_canvas_pro_backend" y luego pulsamos el triángulo verde junto a cada petición.
@@ -253,6 +253,149 @@ Authorization: Bearer {{tokenAdmin}}
 GET {{servidor}}/api/reportes/lista?formato=json
 Authorization: Bearer {{tokenAdmin}}
 
-### 36. Cerrar la sesión de la artista
+# =============================================================================================
+# Clientes de la Tabla Hash (Fase 2)
+# =============================================================================================
+
+### 36. Carga masiva de clientes con el formato del enunciado
+POST {{servidor}}/api/clientes/carga-masiva
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+[
+  { "dpi": "1234567890101", "nombre": "Jens Pablo", "password": "sisaleedd2026" },
+  { "dpi": "2345678901202", "nombre": "Alejandra", "password": "ale123" }
+]
+
+### 37. Lista de clientes, con su casilla y si están bloqueados
+GET {{servidor}}/api/clientes
+Authorization: Bearer {{tokenAdmin}}
+
+### 38. Métricas de la Tabla Hash: factor de carga, colisiones y distribución
+GET {{servidor}}/api/clientes/metricas
+Authorization: Bearer {{tokenAdmin}}
+
+### 39. Bloquear a un cliente (cierra sus sesiones abiertas)
+POST {{servidor}}/api/clientes/1234567890101/bloquear
+Authorization: Bearer {{tokenAdmin}}
+
+### 40. Login con la cuenta bloqueada -> 403 CUENTA_BLOQUEADA
+POST {{servidor}}/api/auth/login-cliente
+Content-Type: application/json
+
+{
+  "dpi": "1234567890101",
+  "contrasena": "sisaleedd2026"
+}
+
+### 41. Desbloquear al cliente
+POST {{servidor}}/api/clientes/1234567890101/desbloquear
+Authorization: Bearer {{tokenAdmin}}
+
+### 42. Login del cliente con su DPI -> guardamos su token
+POST {{servidor}}/api/auth/login-cliente
+Content-Type: application/json
+
+{
+  "dpi": "1234567890101",
+  "contrasena": "sisaleedd2026"
+}
+
+> {% client.global.set("tokenCliente", response.body.token); %}
+
+# =============================================================================================
+# Red vial (Fase 2)
+# =============================================================================================
+
+### 43. Carga masiva de rutas: una por línea, con la distancia en km
+POST {{servidor}}/api/rutas/carga-masiva
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: text/plain
+
+Guatemala, Petén, 500
+Guatemala, Sololá, 125
+Izabal, Guatemala, 290
+
+### 44. Registro manual de una ruta -> 201 (200 si ya existía y solo cambia su distancia)
+POST {{servidor}}/api/rutas
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+  "origen": "Sololá",
+  "destino": "Petén",
+  "distancia": 300
+}
+
+### 45. Departamentos para elegir origen o destino
+GET {{servidor}}/api/departamentos
+Authorization: Bearer {{tokenCliente}}
+
+# =============================================================================================
+# Marketplace y compras (Fase 2)
+# =============================================================================================
+
+### 46. La artista publica su obra aceptada, con el precio en quetzales
+POST {{servidor}}/api/obras/{{idObra}}/publicar
+Authorization: Bearer {{tokenArtista}}
+Content-Type: application/json
+
+{
+  "precio": 75.50,
+  "departamento": "Guatemala"
+}
+
+### 47. Catálogo por rango de precio (los dos límites son opcionales)
+GET {{servidor}}/api/marketplace?minimo=50&maximo=100
+Authorization: Bearer {{tokenCliente}}
+
+### 48. Detalle de una obra en venta, con su lienzo
+GET {{servidor}}/api/marketplace/{{idObra}}
+Authorization: Bearer {{tokenCliente}}
+
+### 49. Cotizar el envío sin comprar
+GET {{servidor}}/api/marketplace/{{idObra}}/envio?destino=Peten
+Authorization: Bearer {{tokenCliente}}
+
+### 50. Destino sin ruta -> 409 FUERA_DE_COBERTURA
+GET {{servidor}}/api/marketplace/{{idObra}}/envio?destino=Izabal
+Authorization: Bearer {{tokenCliente}}
+
+### 51. Reporte del Árbol B con la obra en venta (SVG)
+GET {{servidor}}/api/reportes/arbol-b
+Authorization: Bearer {{tokenAdmin}}
+
+### 52. Comprar la obra -> 201 con la ruta del envío
+POST {{servidor}}/api/marketplace/{{idObra}}/comprar
+Authorization: Bearer {{tokenCliente}}
+Content-Type: application/json
+
+{
+  "destino": "Petén"
+}
+
+> {% client.global.set("idCompra", response.body.id); %}
+
+### 53. Compras del cliente
+GET {{servidor}}/api/compras
+Authorization: Bearer {{tokenCliente}}
+
+### 54. Red vial con la ruta de la compra resaltada (SVG)
+GET {{servidor}}/api/reportes/compra/{{idCompra}}
+Authorization: Bearer {{tokenCliente}}
+
+### 55. Retirar una publicación. La obra ya se vendió -> 409 CONFLICTO
+DELETE {{servidor}}/api/marketplace/{{idObra}}
+Authorization: Bearer {{tokenAdmin}}
+
+### 56. Reporte de la Tabla Hash (SVG)
+GET {{servidor}}/api/reportes/tabla-hash
+Authorization: Bearer {{tokenAdmin}}
+
+### 57. Reporte de la red vial completa (SVG)
+GET {{servidor}}/api/reportes/red-vial
+Authorization: Bearer {{tokenAdmin}}
+
+### 58. Cerrar la sesión de la artista
 POST {{servidor}}/api/auth/logout
 Authorization: Bearer {{tokenArtista}}

@@ -140,6 +140,19 @@ namespace {
         c.verificar(formatearQuetzales(99999) == "Q999.99" && formatearQuetzales(125050) == "Q1,250.50" &&
                     formatearQuetzales(123456789) == "Q1,234,567.89",
                     "separamos los miles con comas");
+        c.verificar(leerQuetzales("25") == 2500 && leerQuetzales(" 25.5 ") == 2550 && leerQuetzales("19.99") == 1999 &&
+                    leerQuetzales("0") == 0 && leerQuetzales("100000000") == PRECIO_MAXIMO_CENTAVOS,
+                    "leemos precios en quetzales sin perder centavos");
+        bool todosRechazados = true;
+        for (const char *texto : {"", " ", "-", "-5", "5.", ".5", "1.2.3", "1.999", "1,250", "Q5", "1e3",
+                                  "100000000.01", "99999999999999999999999"}) {
+            try {
+                leerQuetzales(texto);
+                todosRechazados = false;
+            } catch (const std::invalid_argument &) {
+            }
+        }
+        c.verificar(todosRechazados, "rechazamos precios mal escritos, negativos o demasiado grandes");
     }
 
     void probarInsercion(Contador &c, const ObrasDePrueba &obras) {
