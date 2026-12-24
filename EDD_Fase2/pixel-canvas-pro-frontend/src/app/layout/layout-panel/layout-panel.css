@@ -55,6 +55,7 @@
   font-size: 0.85rem;
   text-decoration: none;
   text-transform: uppercase;
+  white-space: nowrap;
   clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
 }
 
@@ -65,6 +66,7 @@
 .pestana[data-color='azul'].activa { background: var(--azul); }
 .pestana[data-color='verde'].activa { background: var(--verde); }
 .pestana[data-color='rosa'].activa { background: var(--rosa); }
+.pestana[data-color='amarillo'].activa { background: var(--amarillo); }
 
 .pestana-icono {
   width: 1rem;
@@ -146,6 +148,17 @@
 .estado-api.conectada .punto { background: var(--verde); }
 .estado-api.caida { color: var(--color-peligro); }
 .estado-api.caida .punto { background: var(--rojo); }
+
+/* El menú del administrador no cabe junto al logo y al usuario: lo pasamos a una segunda fila. */
+@media (max-width: 1650px) {
+  .menu-largo { flex-wrap: wrap; row-gap: 0; }
+  .menu-largo .pestanas { order: 3; width: 100%; }
+}
+
+@media (max-width: 1250px) {
+  .menu-largo { padding-right: var(--espacio-3); padding-left: var(--espacio-3); }
+  .menu-largo .pestana { padding: 0.7rem 0.6rem; font-size: 0.75rem; }
+}
 
 @media (max-width: 1000px) {
   .barra-superior {

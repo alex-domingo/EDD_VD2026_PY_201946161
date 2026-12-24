@@ -17,7 +17,7 @@ interface OpcionReporte {
   descripcion: string;
 }
 
-// Los tres reportes de la sección 4.5.3, más el lienzo de una obra para revisar su Matriz Dispersa.
+// Los reportes de las dos fases, más el lienzo de una obra para revisar su Matriz Dispersa.
 const REPORTES: OpcionReporte[] = [
   {
     tipo: 'lista',
@@ -46,6 +46,27 @@ const REPORTES: OpcionReporte[] = [
     estructura: 'Matriz Dispersa',
     color: 'rosa',
     descripcion: 'Las cabeceras de filas y columnas y solo las celdas pintadas del lienzo elegido.',
+  },
+  {
+    tipo: 'arbol-b',
+    nombre: 'Marketplace',
+    estructura: 'Árbol B',
+    color: 'amarillo',
+    descripcion: 'Las obras en venta ordenadas por precio en un árbol de orden 5; cambia con cada publicación, venta o retiro.',
+  },
+  {
+    tipo: 'tabla-hash',
+    nombre: 'Clientes',
+    estructura: 'Tabla Hash',
+    color: 'naranja',
+    descripcion: 'Las casillas de la tabla y la cadena de clientes de cada una; las cuentas bloqueadas llevan otro color.',
+  },
+  {
+    tipo: 'red-vial',
+    nombre: 'Red vial',
+    estructura: 'Grafo Dirigido',
+    color: 'rojo',
+    descripcion: 'Los departamentos y las rutas dirigidas entre ellos, con su distancia en kilómetros.',
   },
 ];
 
@@ -107,7 +128,7 @@ const REPORTES: OpcionReporte[] = [
   `,
   styles: `
     .subtitulo { margin: var(--espacio-2) 0 0; font-weight: 500; }
-    .pestanas { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: var(--espacio-3); }
+    .pestanas { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: var(--espacio-3); }
     .pestana {
       display: flex; flex-direction: column; align-items: flex-start; gap: var(--espacio-1);
       padding: var(--espacio-3); border: var(--borde); background: var(--blanco); box-shadow: var(--sombra-chica);
@@ -117,9 +138,12 @@ const REPORTES: OpcionReporte[] = [
     .pestana[data-color='morado'] { background: var(--morado); }
     .pestana[data-color='verde'] { background: var(--verde); }
     .pestana[data-color='rosa'] { background: var(--rosa); }
+    .pestana[data-color='amarillo'] { background: var(--amarillo); }
+    .pestana[data-color='rojo'] { background: var(--rojo); color: var(--blanco); }
+    .pestana[data-color='naranja'] { background: #ff9f43; }
     .pestana.elegida { transform: translate(3px, 3px); box-shadow: none; outline: 3px dashed var(--negro); outline-offset: 3px; }
     .pestana-estructura { font-size: 0.75rem; }
-    .pestana-nombre { font-size: 1rem; }
+    .pestana-nombre { font-size: 0.9rem; }
     .descripcion { margin: var(--espacio-4) 0; padding: var(--espacio-3); font-weight: 500; box-shadow: var(--sombra-chica); }
     .selector-obra { max-width: 36rem; margin-bottom: var(--espacio-4); }
     .archivos { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espacio-2); margin-top: var(--espacio-3); }

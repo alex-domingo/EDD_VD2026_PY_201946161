@@ -2,7 +2,7 @@ import { NodoBitacora } from './evaluacion';
 import { Usuario } from './usuario';
 
 // Reportes Graphviz que genera el backend.
-export type TipoReporte = 'bst' | 'avl' | 'lista';
+export type TipoReporte = 'bst' | 'avl' | 'lista' | 'arbol-b' | 'tabla-hash' | 'red-vial';
 
 // Un reporte de estructura global o el lienzo de una obra.
 export type SolicitudReporte = { tipo: TipoReporte } | { tipo: 'matriz'; idObra: number };

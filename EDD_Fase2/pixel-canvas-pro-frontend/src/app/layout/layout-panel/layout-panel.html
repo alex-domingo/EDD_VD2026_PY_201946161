@@ -1,5 +1,5 @@
 <div class="panel">
-  <header class="barra-superior">
+  <header class="barra-superior" [class.menu-largo]="menu().length > 5">
     <a class="marca" routerLink="/" aria-label="PixelCanvas Pro, inicio">
       <span class="marca-icono" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
       <span class="marca-texto">Pixel<br />Canvas</span>

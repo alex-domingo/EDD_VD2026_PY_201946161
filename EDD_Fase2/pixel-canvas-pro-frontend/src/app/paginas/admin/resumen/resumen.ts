@@ -8,6 +8,9 @@ const ESTRUCTURAS: { tipo: TipoReporte; nombre: string; color: string }[] = [
   { tipo: 'bst', nombre: 'Árbol de Artistas (BST)', color: 'morado' },
   { tipo: 'avl', nombre: 'Bitácora de Arte (AVL)', color: 'verde' },
   { tipo: 'lista', nombre: 'Inventario de Arte (Lista de Listas)', color: 'azul' },
+  { tipo: 'arbol-b', nombre: 'Marketplace (Árbol B)', color: 'amarillo' },
+  { tipo: 'tabla-hash', nombre: 'Clientes (Tabla Hash)', color: 'rosa' },
+  { tipo: 'red-vial', nombre: 'Red vial (Grafo Dirigido)', color: 'rojo' },
 ];
 
 // Pantalla de inicio del administrador: el estado del backend y un vistazo rápido a cada estructura.

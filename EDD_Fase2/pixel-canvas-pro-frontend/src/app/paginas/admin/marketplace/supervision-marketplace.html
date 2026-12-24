@@ -1,0 +1,73 @@
+<header class="encabezado-pagina">
+  <div>
+    <h1>Marketplace</h1>
+    <p class="texto-tenue subtitulo">Las obras en venta, ordenadas por precio en el Árbol B. Solo se publican obras que ya aceptamos.</p>
+  </div>
+  <div class="acciones">
+    <a class="boton" routerLink="/admin/obras">▦ Evaluar obras</a>
+    <button type="button" class="boton" (click)="refrescar()" title="Volver a cargar el catálogo">↻</button>
+  </div>
+</header>
+
+<form class="filtro-precio" (submit)="$event.preventDefault(); filtrar()">
+  <label class="campo">
+    <span>Precio mínimo (Q)</span>
+    <input name="minimo" inputmode="decimal" autocomplete="off" placeholder="0" [ngModel]="minimo()"
+           (ngModelChange)="minimo.set($event)" />
+  </label>
+  <label class="campo">
+    <span>Precio máximo (Q)</span>
+    <input name="maximo" inputmode="decimal" autocomplete="off" placeholder="Sin límite" [ngModel]="maximo()"
+           (ngModelChange)="maximo.set($event)" />
+  </label>
+  <button type="submit" class="boton boton-primario">⌕ Filtrar</button>
+  @if (rango().minimo !== '' || rango().maximo !== '') {
+    <button type="button" class="boton" (click)="quitarFiltro()">Ver todo</button>
+  }
+</form>
+
+@if (error(); as mensaje) {
+  <p class="alerta alerta-error" role="alert">{{ mensaje }}</p>
+}
+
+@if (obras(); as lista) {
+  @if (lista.length > 0) {
+    <p class="texto-tenue conteo pixel">{{ lista.length }} obra(s) en venta, de menor a mayor precio</p>
+    <ul class="rejilla">
+      @for (obra of lista; track obra.id) {
+        <li class="tarjeta obra">
+          <div class="vista">
+            <app-miniatura-lienzo [mapa]="miniatura(obra.id)" [alto]="obra.alto" [ancho]="obra.ancho"
+                                  [etiqueta]="'Lienzo de ' + obra.nombre" />
+          </div>
+          <div>
+            <div class="obra-fila">
+              <span class="codigo pixel">{{ obra.codigo }}</span>
+              <span class="pixel precio">{{ obra.precioTexto }}</span>
+            </div>
+            <h2 class="obra-nombre">{{ obra.nombre }}</h2>
+            <p class="obra-meta">por <strong>{{ obra.nombreArtista }}</strong> · ID {{ obra.idArtista }}</p>
+            <p class="obra-meta">Sale de <strong>{{ obra.departamentoOrigen }}</strong></p>
+          </div>
+          <div class="obra-acciones">
+            <button type="button" class="boton boton-chico boton-peligro" (click)="retirar(obra)"
+                    [disabled]="ocupada() === obra.id">✕ Retirar</button>
+          </div>
+        </li>
+      }
+    </ul>
+  } @else if (!error()) {
+    <section class="tarjeta tarjeta-color fondo-amarillo estado-vacio">
+      <span class="marca-icono grande" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      @if (rango().minimo !== '' || rango().maximo !== '') {
+        <p>Ninguna obra en venta está en ese rango de precios.</p>
+      } @else {
+        <p>No hay obras en venta. Aparecen aquí cuando un artista publica una obra aceptada.</p>
+      }
+    </section>
+  }
+} @else {
+  <p class="tarjeta pixel cargando">Cargando el catálogo…</p>
+}
+
+<app-visor-svg class="grafico" [solicitud]="solicitud()" titulo="Marketplace (Árbol B)" nombreArchivo="reporte_arbol-b" />

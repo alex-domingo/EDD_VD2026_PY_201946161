@@ -4,3 +4,6 @@ export * from './obra';
 export * from './evaluacion';
 export * from './reportes';
 export * from './error-api';
+export * from './cliente';
+export * from './red-vial';
+export * from './marketplace';

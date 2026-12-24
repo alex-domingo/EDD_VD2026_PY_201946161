@@ -50,7 +50,7 @@ export const routes: Routes = [
     ],
   },
 
-  // Panel del administrador (4.5.3): resumen, gestión de obras y de usuarios, reportes y recorridos.
+  // Panel del administrador: los módulos de la Fase 1 (4.5.3) más el Marketplace, los clientes y la red vial.
   {
     path: 'admin',
     component: LayoutPanel,
@@ -68,9 +68,24 @@ export const routes: Routes = [
         loadComponent: () => import('./paginas/admin/obras/gestion-obras').then((m) => m.GestionObras),
       },
       {
+        path: 'marketplace',
+        title: 'Marketplace · PixelCanvas Pro',
+        loadComponent: () => import('./paginas/admin/marketplace/supervision-marketplace').then((m) => m.SupervisionMarketplace),
+      },
+      {
         path: 'usuarios',
         title: 'Gestión de usuarios · PixelCanvas Pro',
         loadComponent: () => import('./paginas/admin/usuarios/gestion-usuarios').then((m) => m.GestionUsuarios),
+      },
+      {
+        path: 'clientes',
+        title: 'Gestión de clientes · PixelCanvas Pro',
+        loadComponent: () => import('./paginas/admin/clientes/gestion-clientes').then((m) => m.GestionClientes),
+      },
+      {
+        path: 'red-vial',
+        title: 'Red vial · PixelCanvas Pro',
+        loadComponent: () => import('./paginas/admin/red-vial/red-vial').then((m) => m.RedVial),
       },
       {
         path: 'reportes',

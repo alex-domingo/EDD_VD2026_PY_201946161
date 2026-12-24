@@ -20,7 +20,7 @@
 .ficha-datos { display: grid; flex: 1; gap: 2px; overflow-wrap: anywhere; }
 .ficha-obras { font-size: 0.75rem; }
 
-.tabla-contenedor { overflow-x: auto; padding: 0 6px 6px 0; }
+.tabla-contenedor { position: relative; overflow-x: auto; padding: 0 6px 6px 0; }
 .correo { overflow-wrap: anywhere; }
 tr.resaltado { background: #d4efff; }
 .oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

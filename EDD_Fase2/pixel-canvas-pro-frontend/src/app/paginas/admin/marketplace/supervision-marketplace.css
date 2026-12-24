@@ -1,0 +1,8 @@
+/* Lo que el Marketplace agrega a los estilos de la gestión de obras. */
+.filtro-precio { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--espacio-3); margin-bottom: var(--espacio-4); }
+.filtro-precio .campo { flex: 0 1 13rem; }
+.conteo { margin: 0 0 var(--espacio-3); font-size: 0.75rem; text-transform: uppercase; }
+.obra { border-top-color: var(--amarillo); }
+.vista { height: 11rem; padding: var(--espacio-3); border: 2px solid var(--negro); background: var(--crema); }
+.precio { padding: 0.1rem 0.5rem; border: 2px solid var(--negro); background: var(--verde); font-size: 1rem; }
+.grafico { display: block; margin-top: var(--espacio-4); }

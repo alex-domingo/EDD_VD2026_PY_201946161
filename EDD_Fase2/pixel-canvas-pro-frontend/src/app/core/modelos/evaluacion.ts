@@ -17,6 +17,12 @@ export interface NodoBitacora {
   factorEquilibrio: number;
 }
 
+// Lo último que le pasó a una obra de la bitácora: su evaluación, su venta o su retiro.
+export interface EventoBitacora {
+  tipo: string;
+  texto: string;
+}
+
 // Respuesta de POST /api/obras/{id}/evaluar.
 export interface ResultadoEvaluacion {
   obra: Obra;

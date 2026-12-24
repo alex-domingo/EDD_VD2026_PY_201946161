@@ -1,11 +1,15 @@
-import { ResumenObra } from '../../core/modelos';
+import { ClienteEnTabla, ResumenObra } from '../../core/modelos';
 import { ADMIN, ARTISTA } from '../../core/pruebas/usuarios-prueba';
 import {
   EJEMPLO_CARGA_MASIVA,
+  EJEMPLO_CLIENTES,
+  EJEMPLO_RUTAS,
   contarPorEstado,
+  filtrarClientes,
   filtrarObras,
   filtrarUsuarios,
   interpretarBusqueda,
+  leerArchivoRutas,
   leerCargaMasiva,
   textoFactor,
 } from './admin-utilidades';
@@ -22,6 +26,11 @@ function obra(id: number, estado: ResumenObra['estado'], nombre = `Obra ${id}`):
     pixeles: 4,
     alto: 8,
     ancho: 8,
+    situacion: 'SIN_PUBLICAR',
+    situacionTexto: 'Sin publicar',
+    precioCentavos: null,
+    precioTexto: null,
+    departamentoOrigen: null,
   };
 }
 
@@ -64,6 +73,33 @@ describe('utilidades del administrador', () => {
     expect(leerCargaMasiva('[]').valido).toBe(false);
     const lectura = leerCargaMasiva('﻿' + EJEMPLO_CARGA_MASIVA);
     expect(lectura.valido && lectura.registros).toBe(16);
+  });
+
+  it('explica el formato que espera cada carga masiva', () => {
+    const lectura = leerCargaMasiva('{"dpi": "1"}', 'clientes: [ { dpi, nombre, password } ]');
+    expect(!lectura.valido && lectura.error).toContain('arreglo de clientes');
+    expect(leerCargaMasiva(EJEMPLO_CLIENTES).valido).toBe(true);
+  });
+
+  it('filtra clientes por nombre sin tildes o por DPI con espacios y guiones', () => {
+    const cliente = (dpi: string, nombre: string): ClienteEnTabla => ({
+      dpi, nombre, rol: 'CLIENTE', rolTexto: 'Cliente', bloqueado: false, casilla: 0,
+    });
+    const clientes = [cliente('1234567890101', 'Jens Pablo'), cliente('2876543210505', 'Mónica Estrada')];
+    expect(filtrarClientes(clientes, '').length).toBe(2);
+    expect(filtrarClientes(clientes, 'monica')).toEqual([clientes[1]]);
+    expect(filtrarClientes(clientes, '1234 56789-0101')).toEqual([clientes[0]]);
+    // Un espacio o un guion sueltos no deben coincidir con todos los DPI.
+    expect(filtrarClientes(clientes, '-')).toEqual([]);
+  });
+
+  it('cuenta las líneas del archivo de rutas y conserva sus bytes', () => {
+    // "Petén" en ANSI: la é es un solo byte (0xE9), que no es UTF-8 válido.
+    const ansi = Uint8Array.from([...'Guatemala, Pet\u00e9n, 200\r\n\r\n'].map((c) => c.charCodeAt(0))).buffer;
+    expect(leerArchivoRutas(ansi)).toEqual({ valido: true, lineas: 1, contenido: ansi });
+    expect(leerArchivoRutas(new TextEncoder().encode(' \r\n').buffer).valido).toBe(false);
+    const ejemplo = leerArchivoRutas(new TextEncoder().encode(EJEMPLO_RUTAS).buffer);
+    expect(ejemplo.valido && ejemplo.lineas).toBe(10);
   });
 
   it('muestra el factor de equilibrio con signo', () => {
