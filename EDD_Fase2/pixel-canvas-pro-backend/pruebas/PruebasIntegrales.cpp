@@ -13,6 +13,7 @@
 #include "api/GestorSesiones.h"
 #include "api/ServidorApi.h"
 #include "estructuras/ArbolB.h"
+#include "estructuras/GrafoDirigido.h"
 #include "estructuras/TablaHash.h"
 #include "graphviz/GeneradorGraphviz.h"
 #include "servicios/EscenarioPrueba.h"
@@ -365,12 +366,15 @@ namespace {
         int sesiones = NodoSesion::instanciasVivas();
         int clientes = NodoCliente::instanciasVivas();
         int nodosB = NodoB::instanciasVivas();
+        int departamentos = NodoDepartamento::instanciasVivas();
+        int rutas = NodoRuta::instanciasVivas();
+        int paradas = ParadaRuta::instanciasVivas();
 
         bool operator==(const FotoMemoria &) const = default;
 
         int total() const {
             return celdas + cabeceras + matrices + obras + nodosObra + artistas + usuarios + nodosAvl + sesiones +
-                   clientes + nodosB;
+                   clientes + nodosB + departamentos + rutas + paradas;
         }
     };
 
