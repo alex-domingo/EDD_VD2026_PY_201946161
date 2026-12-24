@@ -29,6 +29,7 @@ int main() {
     probarServidorApi(contador);
     probarClientesYSesiones(contador);
     probarTablaHash(contador);
+    probarArbolB(contador);
     probarIntegrales(contador);
     probarSinNodosVivos(contador);
 
