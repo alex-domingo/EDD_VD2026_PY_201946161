@@ -55,6 +55,41 @@ bool transicionValida(EstadoObra actual, EstadoObra nuevo) {
 }
 
 // =============================================================================================
+// Situación comercial
+// =============================================================================================
+
+std::string situacionATexto(SituacionComercial situacion) {
+    switch (situacion) {
+        case SituacionComercial::SinPublicar: return "Sin publicar";
+        case SituacionComercial::EnVenta: return "En venta";
+        case SituacionComercial::Vendida: return "Vendida";
+        case SituacionComercial::Retirada: return "Retirada";
+    }
+    return "Desconocida";
+}
+
+std::string situacionAClave(SituacionComercial situacion) {
+    switch (situacion) {
+        case SituacionComercial::SinPublicar: return "SIN_PUBLICAR";
+        case SituacionComercial::EnVenta: return "EN_VENTA";
+        case SituacionComercial::Vendida: return "VENDIDA";
+        case SituacionComercial::Retirada: return "RETIRADA";
+    }
+    return "DESCONOCIDA";
+}
+
+bool cambioComercialValido(SituacionComercial actual, SituacionComercial nueva) {
+    if (actual == SituacionComercial::SinPublicar) {
+        return nueva == SituacionComercial::EnVenta;
+    }
+    if (actual == SituacionComercial::EnVenta) {
+        return nueva == SituacionComercial::Vendida || nueva == SituacionComercial::Retirada;
+    }
+    // Una obra vendida o retirada ya no vuelve al Marketplace.
+    return false;
+}
+
+// =============================================================================================
 // Obra
 // =============================================================================================
 
@@ -66,6 +101,38 @@ Obra::~Obra() {
     // Al liberar el lienzo, la matriz libera a su vez todas sus celdas y cabeceras.
     delete lienzo;
     lienzo = nullptr;
+}
+
+void Obra::cambiarSituacion(SituacionComercial nueva) {
+    if (!cambioComercialValido(situacion, nueva)) {
+        throw std::logic_error("La obra " + codigo() + " no puede pasar de \"" + situacionATexto(situacion) +
+                               "\" a \"" + situacionATexto(nueva) + "\"");
+    }
+    situacion = nueva;
+}
+
+void Obra::publicar(long long precioCentavos, const std::string &departamentoOrigen) {
+    if (precioCentavos <= 0) {
+        throw std::invalid_argument("El precio debe ser mayor que cero");
+    }
+    if (departamentoOrigen.find_first_not_of(" \t\r\n") == std::string::npos) {
+        throw std::invalid_argument("Falta el departamento de origen de la obra");
+    }
+    if (estado != EstadoObra::Aceptado) {
+        throw std::logic_error("Solo se publican obras aceptadas; " + codigo() + " está en " + estadoATexto(estado));
+    }
+    // Cambiamos la situación primero: si no está permitido, el precio y el departamento no cambian.
+    cambiarSituacion(SituacionComercial::EnVenta);
+    this->precioCentavos = precioCentavos;
+    this->departamentoOrigen = departamentoOrigen;
+}
+
+void Obra::marcarVendida() {
+    cambiarSituacion(SituacionComercial::Vendida);
+}
+
+void Obra::marcarRetirada() {
+    cambiarSituacion(SituacionComercial::Retirada);
 }
 
 std::string Obra::codigo() const {

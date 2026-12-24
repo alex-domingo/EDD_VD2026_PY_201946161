@@ -363,6 +363,7 @@ namespace {
         int artistas = NodoArtista::instanciasVivas();
         int usuarios = NodoUsuario::instanciasVivas();
         int nodosAvl = NodoAVL::instanciasVivas();
+        int eventos = NodoEvento::instanciasVivas();
         int sesiones = NodoSesion::instanciasVivas();
         int clientes = NodoCliente::instanciasVivas();
         int nodosB = NodoB::instanciasVivas();
@@ -373,8 +374,8 @@ namespace {
         bool operator==(const FotoMemoria &) const = default;
 
         int total() const {
-            return celdas + cabeceras + matrices + obras + nodosObra + artistas + usuarios + nodosAvl + sesiones +
-                   clientes + nodosB + departamentos + rutas + paradas;
+            return celdas + cabeceras + matrices + obras + nodosObra + artistas + usuarios + nodosAvl + eventos +
+                   sesiones + clientes + nodosB + departamentos + rutas + paradas;
         }
     };
 
@@ -407,6 +408,7 @@ namespace {
                         "las celdas vivas coinciden con los píxeles de todos los lienzos (" +
                             std::to_string(celdasEsperadas) + ")");
             c.verificar(cargado.nodosAvl - inicio.nodosAvl == 11, "la bitácora tiene 11 nodos vivos");
+            c.verificar(cargado.eventos - inicio.eventos == 11, "cada nodo de la bitácora empieza con un evento");
 
             // Eliminar una obra en borrador libera su nodo, la obra, su matriz, celdas y cabeceras.
             const Obra &boceto = sistema.obtenerObra(LUCIA, 13);
