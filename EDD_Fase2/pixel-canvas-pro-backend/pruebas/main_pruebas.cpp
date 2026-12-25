@@ -35,6 +35,7 @@ int main() {
     probarMarketplace(contador);
     probarApiMarketplace(contador);
     probarIntegrales(contador);
+    probarIntegralesFase2(contador);
     probarSinNodosVivos(contador);
 
     std::cout << "\n===== Resultado: " << contador.correctas << " correctas, " << contador.fallidas

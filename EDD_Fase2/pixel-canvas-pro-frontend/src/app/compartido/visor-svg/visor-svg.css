@@ -40,6 +40,10 @@
   text-align: center;
 }
 
+.visor-lienzo.completo {
+  max-height: none;
+}
+
 .visor-lienzo img {
   display: block;
   margin: 0 auto;

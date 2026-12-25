@@ -36,6 +36,7 @@ void probarSituacionComercial(Contador &contador);
 void probarMarketplace(Contador &contador);
 void probarApiMarketplace(Contador &contador);
 void probarIntegrales(Contador &contador);
+void probarIntegralesFase2(Contador &contador);
 // Revisamos al final que todas las fases liberaron sus nodos (Fase 11).
 void probarSinNodosVivos(Contador &contador);
 

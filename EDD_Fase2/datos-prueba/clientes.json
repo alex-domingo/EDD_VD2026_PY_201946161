@@ -1,0 +1,57 @@
+[
+    {
+        "dpi": "1234567890101",
+        "nombre": "Jens Pablo",
+        "password": "sisaleedd2026"
+    },
+    {
+        "dpi": "2345678901202",
+        "nombre": "Alejandra Ruiz",
+        "password": "alejandra123"
+    },
+    {
+        "dpi": "3456789010003",
+        "nombre": "Carlos Méndez",
+        "password": "carlos123"
+    },
+    {
+        "dpi": "1987654320904",
+        "nombre": "Gabriela Soto",
+        "password": "gabriela123"
+    },
+    {
+        "dpi": "2876543210505",
+        "nombre": "Rodrigo Paz",
+        "password": "rodrigo123"
+    },
+    {
+        "dpi": "3765432100606",
+        "nombre": "Mónica Estrada",
+        "password": "monica123"
+    },
+    {
+        "dpi": "1654321980707",
+        "nombre": "Esteban Coj",
+        "password": "esteban123"
+    },
+    {
+        "dpi": "2543219870808",
+        "nombre": "Daniela Xicará",
+        "password": "daniela123"
+    },
+    {
+        "dpi": "3432198761009",
+        "nombre": "Fernando Lima",
+        "password": "fernando123"
+    },
+    {
+        "dpi": "1234567890101",
+        "nombre": "DPI repetido (se rechaza)",
+        "password": "x"
+    },
+    {
+        "dpi": "12345",
+        "nombre": "DPI corto (se rechaza)",
+        "password": "x"
+    }
+]

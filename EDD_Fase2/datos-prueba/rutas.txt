@@ -1,0 +1,64 @@
+Guatemala, Sacatepéquez, 36
+Sacatepéquez, Guatemala, 36
+Guatemala, Escuintla, 59
+Escuintla, Guatemala, 59
+Guatemala, Santa Rosa, 65
+Santa Rosa, Guatemala, 65
+Guatemala, El Progreso, 75
+El Progreso, Guatemala, 75
+Sacatepéquez, Chimaltenango, 18
+Chimaltenango, Sacatepéquez, 18
+Sacatepéquez, Escuintla, 36
+Escuintla, Sacatepéquez, 36
+Chimaltenango, Sololá, 85
+Sololá, Chimaltenango, 85
+Chimaltenango, Quiché, 109
+Quiché, Chimaltenango, 109
+Escuintla, Suchitepéquez, 102
+Suchitepéquez, Escuintla, 102
+Santa Rosa, Jutiapa, 56
+Jutiapa, Santa Rosa, 56
+Jutiapa, Jalapa, 53
+Jalapa, Jutiapa, 53
+Jutiapa, Chiquimula, 92
+Chiquimula, Jutiapa, 92
+Jalapa, El Progreso, 68
+El Progreso, Jalapa, 68
+El Progreso, Zacapa, 77
+Zacapa, El Progreso, 77
+El Progreso, Baja Verapaz, 77
+Baja Verapaz, El Progreso, 77
+El Progreso, Alta Verapaz, 141
+Alta Verapaz, El Progreso, 141
+Zacapa, Chiquimula, 25
+Chiquimula, Zacapa, 25
+Baja Verapaz, Alta Verapaz, 99
+Alta Verapaz, Baja Verapaz, 99
+Alta Verapaz, Petén, 264
+Petén, Alta Verapaz, 264
+Alta Verapaz, Quiché, 166
+Quiché, Alta Verapaz, 166
+Quiché, Totonicapán, 39
+Totonicapán, Quiché, 39
+Quiché, Huehuetenango, 102
+Huehuetenango, Quiché, 102
+Sololá, Totonicapán, 59
+Totonicapán, Sololá, 59
+Sololá, Quetzaltenango, 80
+Quetzaltenango, Sololá, 80
+Totonicapán, Quetzaltenango, 29
+Quetzaltenango, Totonicapán, 29
+Quetzaltenango, Huehuetenango, 93
+Huehuetenango, Quetzaltenango, 93
+Quetzaltenango, San Marcos, 50
+San Marcos, Quetzaltenango, 50
+Quetzaltenango, Retalhuleu, 52
+Retalhuleu, Quetzaltenango, 52
+Suchitepéquez, Quetzaltenango, 62
+Quetzaltenango, Suchitepéquez, 62
+Suchitepéquez, Retalhuleu, 26
+Retalhuleu, Suchitepéquez, 26
+Petén, Retalhuleu, 668
+Izabal, Zacapa, 172
+Izabal, Petén, 287
+Petén, Izabal, -287

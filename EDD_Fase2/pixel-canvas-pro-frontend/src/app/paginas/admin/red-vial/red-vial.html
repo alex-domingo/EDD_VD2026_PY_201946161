@@ -14,7 +14,8 @@
 
 <div class="cuerpo">
   <section class="columna">
-    <app-visor-svg [solicitud]="solicitud()" titulo="Red vial (Grafo Dirigido)" nombreArchivo="reporte_red-vial" />
+    <app-visor-svg [solicitud]="solicitud()" titulo="Red vial (Grafo Dirigido)" nombreArchivo="reporte_red-vial"
+                   [completo]="true" />
 
     @if (departamentos(); as lista) {
       <section class="tarjeta">
