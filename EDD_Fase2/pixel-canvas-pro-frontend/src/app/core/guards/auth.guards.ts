@@ -1,21 +1,21 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 
-import { Rol } from '../modelos';
+import { CuentaSesion } from '../modelos';
 import { AuthService } from '../servicios/auth.service';
 
 // Fábrica de guards por rol: sin sesión vamos al login (recordando a dónde quería ir);
-// con el rol equivocado vamos al inicio que le toca a ese usuario.
-function guardPorRol(rol: Rol): CanActivateFn {
+// con el rol equivocado vamos al inicio que le toca a esa cuenta.
+function guardPorRol(rol: CuentaSesion['rol']): CanActivateFn {
   return (_ruta, estado) => {
     const auth = inject(AuthService);
     const router = inject(Router);
-    const usuario = auth.usuario();
+    const cuenta = auth.cuenta();
 
-    if (!auth.autenticado() || usuario === null) {
+    if (!auth.autenticado() || cuenta === null) {
       return router.createUrlTree(['/login'], { queryParams: { volver: estado.url } });
     }
-    if (usuario.rol !== rol) {
+    if (cuenta.rol !== rol) {
       return router.parseUrl(auth.rutaInicio());
     }
     return true;
@@ -24,6 +24,7 @@ function guardPorRol(rol: Rol): CanActivateFn {
 
 export const artistaGuard: CanActivateFn = guardPorRol('ARTISTA');
 export const adminGuard: CanActivateFn = guardPorRol('ADMIN');
+export const clienteGuard: CanActivateFn = guardPorRol('CLIENTE');
 
 // El login y el registro solo tienen sentido sin sesión: si ya entró, lo mandamos a su panel.
 export const invitadoGuard: CanActivateFn = () => {

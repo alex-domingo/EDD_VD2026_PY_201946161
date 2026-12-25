@@ -46,7 +46,10 @@ export class ReportesService {
 }
 
 export function rutaReporte(solicitud: SolicitudReporte): string {
-  return solicitud.tipo === 'matriz'
-    ? `${URL_API}/reportes/matriz/${solicitud.idObra}`
-    : `${URL_API}/reportes/${solicitud.tipo}`;
+  const base = `${URL_API}/reportes/${solicitud.tipo}`;
+  switch (solicitud.tipo) {
+    case 'matriz': return `${base}/${solicitud.idObra}`;
+    case 'compra': return `${base}/${solicitud.idCompra}`;
+    default: return base;
+  }
 }

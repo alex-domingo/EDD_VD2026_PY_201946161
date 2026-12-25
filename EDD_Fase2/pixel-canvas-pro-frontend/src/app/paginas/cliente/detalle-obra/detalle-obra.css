@@ -1,0 +1,19 @@
+.volver { display: inline-block; margin-bottom: var(--espacio-2); font-size: 0.8rem; text-transform: uppercase; }
+.precio { padding: 0.2rem 0.9rem; border: var(--borde); background: var(--verde); box-shadow: var(--sombra-chica); font-size: 1.6rem; }
+
+.detalle { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: var(--espacio-4); align-items: start; }
+.lienzo { height: min(28rem, 60vh); padding: var(--espacio-3); border: 2px solid var(--negro); background: var(--crema); }
+
+.datos { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: var(--espacio-2); margin: var(--espacio-3) 0 0; }
+.datos div { padding: var(--espacio-2); border: 2px solid var(--negro); }
+.datos dt { font-size: 0.7rem; text-transform: uppercase; }
+.datos dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+
+.compra { display: grid; gap: var(--espacio-3); }
+.compra h2, .compra p { margin: 0; }
+.compra .alerta { margin: 0; }
+.sin-cobertura { display: grid; justify-items: start; gap: var(--espacio-2); }
+
+@media (max-width: 900px) {
+  .detalle { grid-template-columns: 1fr; }
+}

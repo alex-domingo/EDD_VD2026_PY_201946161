@@ -4,11 +4,13 @@
 export type TipoErrorApi =
   | 'DATOS_INVALIDOS'
   | 'CREDENCIALES_INVALIDAS'
+  | 'CUENTA_BLOQUEADA'
   | 'SIN_SESION'
   | 'SESION_INVALIDA'
   | 'SIN_PERMISO'
   | 'NO_ENCONTRADO'
   | 'CONFLICTO'
+  | 'FUERA_DE_COBERTURA'
   | 'ERROR_INTERNO'
   // Errores que generamos nosotros cuando no hay respuesta del backend.
   | 'SIN_CONEXION'

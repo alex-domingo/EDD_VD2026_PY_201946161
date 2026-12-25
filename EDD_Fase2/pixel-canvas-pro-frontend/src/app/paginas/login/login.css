@@ -91,6 +91,11 @@ h1 {
   gap: var(--espacio-3);
 }
 
+.nota {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
 .pestanas {
   display: flex;
   border-bottom: var(--borde);
@@ -103,7 +108,7 @@ h1 {
   background: var(--negro);
   color: var(--blanco);
   font-family: var(--fuente-titulo);
-  font-size: 0.95rem;
+  font-size: 0.85rem;
   text-transform: uppercase;
   cursor: pointer;
 }

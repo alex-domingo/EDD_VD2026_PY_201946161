@@ -1,3 +1,5 @@
+import { Cliente } from './cliente';
+
 // Interfaces del usuario, iguales al JSON que devuelve la API (SistemaPixelCanvas::usuarioJson).
 
 export type Rol = 'ADMIN' | 'ARTISTA';
@@ -18,14 +20,24 @@ export interface Usuario {
   semaforoTexto: string;
 }
 
-// Respuesta de /api/auth/login y /api/auth/registro.
-export interface RespuestaSesion {
+// Quien tiene la sesión: un usuario del BST (administrador o artista) o un cliente de la Tabla Hash.
+// El campo "rol" nos dice cuál de los dos es.
+export type CuentaSesion = Usuario | Cliente;
+
+// Respuesta de /api/auth/login, /api/auth/login-cliente y /api/auth/registro.
+export interface RespuestaSesion<T extends CuentaSesion = CuentaSesion> {
   token: string;
-  usuario: Usuario;
+  usuario: T;
 }
 
 export interface Credenciales {
   correo: string;
+  contrasena: string;
+}
+
+// POST /api/auth/login-cliente. El DPI puede llevar espacios; el backend los quita.
+export interface CredencialesCliente {
+  dpi: string;
   contrasena: string;
 }
 

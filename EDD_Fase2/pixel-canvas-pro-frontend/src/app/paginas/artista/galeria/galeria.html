@@ -95,6 +95,13 @@
           </div>
           <h2 class="obra-nombre">{{ obra.nombre }}</h2>
           <p class="obra-meta pixel">{{ obra.alto }}×{{ obra.ancho }} · {{ obra.pixeles }} px</p>
+          @if (obra.situacion !== 'SIN_PUBLICAR') {
+            <div class="obra-venta">
+              <span class="insignia" [attr.data-situacion]="obra.situacion">{{ obra.situacionTexto }}</span>
+              <strong class="pixel">{{ obra.precioTexto }}</strong>
+              <span>desde {{ obra.departamentoOrigen }}</span>
+            </div>
+          }
         </div>
         <div class="obra-acciones">
           <a class="boton boton-chico" [class.boton-primario]="obra.estado === 'BORRADOR'"
@@ -105,6 +112,9 @@
           <button type="button" class="boton boton-chico" (click)="exportar(obra)" [disabled]="ocupada() === obra.id">
             ⇩ JSON
           </button>
+          @if (obra.estado === 'ACEPTADO' && obra.situacion === 'SIN_PUBLICAR') {
+            <button type="button" class="boton boton-chico boton-primario" (click)="obraPublicar.set(obra)">◆ Publicar</button>
+          }
           @if (obra.estado === 'BORRADOR') {
             <button type="button" class="boton boton-chico fondo-verde" (click)="enviar(obra)"
                     [disabled]="ocupada() === obra.id || obra.pixeles === 0"
@@ -118,6 +128,10 @@
       </li>
     }
   </ul>
+}
+
+@if (obraPublicar(); as obra) {
+  <app-ventana-publicar [obra]="obra" (publicada)="publicada($event)" (cerrada)="obraPublicar.set(null)" />
 }
 
 <dialog #ventanaGrafico class="ventana ancha" (cancel)="$event.preventDefault(); cerrarGrafico()">
