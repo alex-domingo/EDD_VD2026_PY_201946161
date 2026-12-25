@@ -31,5 +31,5 @@ src/app/
   paginas/                Login/registro, pantallas del artista, del cliente y del administrador, catálogo del Marketplace y 404
 ```
 
-Los manuales de la Fase 2 se escriben en la subfase 2.10. Mientras tanto, los de la Fase 1 están en
-`../../EDD_Fase1/documentación/`.
+Los manuales están en [`../documentación/`](../documentación/): el [de usuario](../documentación/manual-usuario.md), con
+capturas de cada pantalla, y el [técnico](../documentación/manual-tecnico.md).

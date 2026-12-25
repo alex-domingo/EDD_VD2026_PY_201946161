@@ -1,6 +1,8 @@
 {
-    "descripcion": "Escenario de la Fase 11: 12 artistas, 13 obras y 11 evaluaciones que provocan las cuatro rotaciones del AVL. Lo carga el backend con --datos-prueba y lo usan las pruebas integrales.",
+    "descripcion": "Escenario de las Fases 1 y 2: 12 artistas, 13 obras, 11 evaluaciones que provocan las cuatro rotaciones del AVL, 9 clientes, la red vial de los 22 departamentos y 7 obras en venta que dividen el Árbol B. Lo carga el backend con --datos-prueba y lo usan las pruebas integrales.",
     "usuarios": "usuarios.json",
+    "clientes": "clientes.json",
+    "rutas": "rutas.txt",
     "obras": [
         {
             "clave": "V1",
@@ -130,6 +132,43 @@
             "obra": "M2",
             "decision": "ACEPTADO",
             "rotacion_esperada": "doble derecha-izquierda"
+        }
+    ],
+    "publicaciones": [
+        {
+            "obra": "V1",
+            "precio": "120.00",
+            "departamento": "Quetzaltenango"
+        },
+        {
+            "obra": "M1",
+            "precio": "75.00",
+            "departamento": "Sololá"
+        },
+        {
+            "obra": "V2",
+            "precio": "45.00",
+            "departamento": "Alta Verapaz"
+        },
+        {
+            "obra": "V3",
+            "precio": "150.50",
+            "departamento": "Guatemala"
+        },
+        {
+            "obra": "V5",
+            "precio": "60.00",
+            "departamento": "Petén"
+        },
+        {
+            "obra": "V4",
+            "precio": "150.50",
+            "departamento": "Huehuetenango"
+        },
+        {
+            "obra": "M2",
+            "precio": "210.00",
+            "departamento": "Izabal"
         }
     ]
 }

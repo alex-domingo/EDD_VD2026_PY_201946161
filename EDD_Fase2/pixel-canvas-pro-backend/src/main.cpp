@@ -32,6 +32,11 @@ namespace {
             for (std::string linea; std::getline(lineas, linea);) {
                 std::cout << "    " << linea << std::endl;
             }
+            std::cout << "  Clientes (Tabla Hash): " << resumen.clientes.insertados << " insertados y "
+                      << resumen.clientes.rechazados << " rechazados a propósito" << std::endl;
+            std::cout << "  Red vial (Grafo): " << resumen.rutas.insertados << " rutas y "
+                      << resumen.rutas.rechazados << " rechazada(s) a propósito" << std::endl;
+            std::cout << "  Marketplace (Árbol B): " << resumen.obrasEnVenta << " obras en venta" << std::endl;
             return true;
         } catch (const std::exception &error) {
             std::cerr << "No pudimos cargar los datos de prueba: " << error.what() << std::endl;
@@ -41,8 +46,8 @@ namespace {
 }
 
 // Uso: pixel_canvas_pro_backend [--datos-prueba [carpeta]]
-// Con --datos-prueba el servidor arranca con el escenario de la Fase 11 ya cargado (usuarios,
-// obras, semáforos y bitácora). Sin carpeta usamos EDD_Fase2/datos-prueba.
+// Con --datos-prueba el servidor arranca con el escenario de prueba ya cargado (usuarios,
+// obras, semáforos, bitácora, clientes, red vial y Marketplace). Sin carpeta usamos EDD_Fase2/datos-prueba.
 int main(int argc, char *argv[]) {
 #ifdef _WIN32
     // Pedimos a la consola de Windows que muestre UTF-8 para que se vean bien las tildes y la ñ.

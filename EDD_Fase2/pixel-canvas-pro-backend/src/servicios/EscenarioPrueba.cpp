@@ -6,6 +6,8 @@
 
 #include <json.hpp>
 
+#include "modelos/Publicacion.h"
+
 namespace {
     using json = nlohmann::json;
 
@@ -21,6 +23,14 @@ namespace {
             throw std::runtime_error(contexto + ": falta el campo de texto \"" + campo + "\"");
         }
         return objeto.at(campo).get<std::string>();
+    }
+
+    // Buscamos el id de una obra por su clave. El valor guardado es [id de la obra, id del artista].
+    json obraPorClave(const json &idsPorClave, const std::string &clave, const std::string &contexto) {
+        if (!idsPorClave.contains(clave)) {
+            throw std::runtime_error(contexto + " de " + clave + " no corresponde a ninguna obra del escenario");
+        }
+        return idsPorClave.at(clave);
     }
 
     // Comparamos los contadores del AVL antes y después de una inserción para saber qué rotó.
@@ -96,11 +106,9 @@ ResumenEscenario EscenarioPrueba::cargar(SistemaPixelCanvas &sistema, const std:
         enviarPorClave[texto(evaluacion, "obra", "Evaluación del escenario")] = true;
     }
     for (const auto &[clave, enviar] : enviarPorClave.items()) {
-        if (!idsPorClave.contains(clave)) {
-            throw std::runtime_error("La evaluación de " + clave + " no corresponde a ninguna obra del escenario");
-        }
+        const json obra = obraPorClave(idsPorClave, clave, "La evaluación");
         if (enviar.get<bool>()) {
-            sistema.enviarARevision(idsPorClave[clave][1].get<int>(), idsPorClave[clave][0].get<int>());
+            sistema.enviarARevision(obra[1].get<int>(), obra[0].get<int>());
         } else {
             ++resumen.obrasEnBorrador;
         }
@@ -126,5 +134,32 @@ ResumenEscenario EscenarioPrueba::cargar(SistemaPixelCanvas &sistema, const std:
     }
     resumen.bitacora = bitacora.str();
     resumen.obrasEnRevision = resumen.obrasCreadas - resumen.obrasEnBorrador - resumen.obrasEvaluadas;
+
+    // 5 y 6. Clientes y rutas: las mismas cargas masivas del panel del administrador.
+    if (escenario.contains("clientes")) {
+        const std::string archivo = texto(escenario, "clientes", ARCHIVO_ESCENARIO);
+        resumen.clientes = sistema.cargarClientesJson(admin, leerArchivo(unirRuta(directorio, archivo)));
+    }
+    if (escenario.contains("rutas")) {
+        const std::string archivo = texto(escenario, "rutas", ARCHIVO_ESCENARIO);
+        resumen.rutas = sistema.cargarRutasTxt(admin, leerArchivo(unirRuta(directorio, archivo)));
+    }
+
+    // 7. Publicaciones en el orden del archivo, que decide cómo se divide el Árbol B. El precio va
+    //    como texto para leerlo en centavos sin pasar por un double.
+    if (escenario.contains("publicaciones")) {
+        if (!escenario["publicaciones"].is_array()) {
+            throw std::runtime_error(std::string(ARCHIVO_ESCENARIO) + ": \"publicaciones\" debe ser un arreglo");
+        }
+        for (const json &publicacion : escenario["publicaciones"]) {
+            const std::string clave = texto(publicacion, "obra", "Publicación del escenario");
+            const std::string contexto = "Publicación de " + clave;
+            const json obra = obraPorClave(idsPorClave, clave, "La publicación");
+            sistema.publicarObra(obra[1].get<int>(), obra[0].get<int>(),
+                                 leerQuetzales(texto(publicacion, "precio", contexto)),
+                                 texto(publicacion, "departamento", contexto));
+            ++resumen.obrasEnVenta;
+        }
+    }
     return resumen;
 }

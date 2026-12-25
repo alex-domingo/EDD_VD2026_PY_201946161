@@ -19,7 +19,7 @@
     <p class="alerta alerta-error" role="alert">{{ mensaje }}</p>
   }
 
-  <div class="visor-lienzo" [class.visor-cargando]="cargando()">
+  <div class="visor-lienzo" [class.completo]="completo()" [class.visor-cargando]="cargando()">
     @if (urlSvg(); as url) {
       <img [src]="url" [alt]="titulo()" [class.ajustado]="zoom() === null" [style.width.%]="zoom()" />
     } @else if (cargando()) {

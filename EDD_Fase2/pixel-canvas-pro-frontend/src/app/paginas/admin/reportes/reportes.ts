@@ -113,7 +113,8 @@ const REPORTES: OpcionReporte[] = [
     }
 
     @if (solicitud(); as solicitud) {
-      <app-visor-svg [solicitud]="solicitud" [titulo]="titulo()" [nombreArchivo]="nombreArchivo()" />
+      <app-visor-svg [solicitud]="solicitud" [titulo]="titulo()" [nombreArchivo]="nombreArchivo()"
+                     [completo]="pestana() === 'red-vial'" />
 
       <div class="archivos">
         <button type="button" class="boton boton-chico" (click)="verRutas(solicitud)" [disabled]="buscandoRutas()">

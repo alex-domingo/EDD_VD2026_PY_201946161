@@ -16,10 +16,15 @@ struct ResumenEscenario {
     int obrasEnBorrador = 0;
     // Una línea por evaluación: código, decisión y la rotación que provocó en el AVL.
     std::string bitacora;
+
+    // Datos de la Fase 2. Quedan en cero si el escenario no los trae.
+    ResultadoCarga clientes;
+    ResultadoCarga rutas;
+    int obrasEnVenta = 0;
 };
 
 // ---------------------------------------------------------------------------------------------
-// Escenario de prueba (Fase 11).
+// Escenario de prueba (Fase 11, ampliado en la 2.10).
 //
 // Leemos EDD_Fase2/datos-prueba/escenario.json y lo aplicamos al sistema con las mismas
 // operaciones que usa la API, en este orden:
@@ -28,7 +33,12 @@ struct ResumenEscenario {
 //   2. cada artista crea sus obras importando un lienzo de varias capas;
 //   3. las obras que se evalúan (y las marcadas con "enviar") pasan a En Revisión;
 //   4. el administrador evalúa en el orden del archivo, elegido para provocar las cuatro
-//      rotaciones del AVL.
+//      rotaciones del AVL;
+//   5. carga masiva de clientes.json (con un DPI repetido y uno corto que se rechazan);
+//   6. carga masiva de rutas.txt (con una distancia negativa que se rechaza);
+//   7. los artistas publican las obras de "publicaciones", suficientes para dividir el Árbol B.
+//
+// Los pasos 5 a 7 son opcionales: un escenario de la Fase 1, sin esos datos, también se carga.
 //
 // Las obras se nombran con una "clave" (V1, M2, ...) porque su id lo asigna la Lista de Listas.
 // Lo usan las pruebas integrales y el backend cuando lo iniciamos con --datos-prueba.

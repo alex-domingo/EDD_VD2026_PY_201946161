@@ -22,6 +22,9 @@ export class VisorSvg {
   readonly titulo = input('Reporte');
   // Nombre del archivo al descargar, sin extensión.
   readonly nombreArchivo = input('reporte');
+  // Mostramos el gráfico completo, sin recortar el alto. Lo usa la red vial, que con los 22
+  // departamentos es casi cuadrada y escondía parte de la ruta.
+  readonly completo = input(false);
 
   protected readonly cargando = signal(false);
   protected readonly error = signal<string | null>(null);

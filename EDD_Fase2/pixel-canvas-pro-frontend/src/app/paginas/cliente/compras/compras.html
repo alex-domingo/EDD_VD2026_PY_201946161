@@ -37,7 +37,7 @@
           <app-ruta-envio [ruta]="compra.ruta" />
         </div>
       </div>
-      <app-visor-svg [solicitud]="solicitud()" titulo="Ruta de entrega"
+      <app-visor-svg [solicitud]="solicitud()" titulo="Ruta de entrega" [completo]="true"
                      [nombreArchivo]="'reporte_ruta_compra_' + compra.id" />
     </section>
   </div>
