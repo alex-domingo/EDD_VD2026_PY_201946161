@@ -7,7 +7,7 @@ import { CLAVE_SESION } from '../configuracion';
 import { erroresInterceptor } from '../interceptores/errores.interceptor';
 import { tokenInterceptor } from '../interceptores/token.interceptor';
 import { Usuario } from '../modelos';
-import { ADMIN, ARTISTA } from '../pruebas/usuarios-prueba';
+import { ADMIN, ARTISTA, CLIENTE } from '../pruebas/usuarios-prueba';
 import { AuthService } from './auth.service';
 
 describe('AuthService', () => {
@@ -45,6 +45,19 @@ describe('AuthService', () => {
     expect(auth.esAdmin()).toBe(false);
     expect(auth.rutaInicio()).toBe('/artista');
     expect(JSON.parse(localStorage.getItem(CLAVE_SESION)!).token).toBe('abc');
+  });
+
+  it('inicia la sesión de un cliente con su DPI, aparte de los usuarios', () => {
+    const auth = crearServicio();
+    auth.iniciarSesionCliente({ dpi: CLIENTE.dpi, contrasena: 'ale123' }).subscribe();
+    const peticion = http.expectOne('/api/auth/login-cliente');
+    expect(peticion.request.body).toEqual({ dpi: CLIENTE.dpi, contrasena: 'ale123' });
+    peticion.flush({ token: 'abc', usuario: CLIENTE });
+
+    expect(auth.cliente()).toEqual(CLIENTE);
+    expect(auth.usuario()).toBeNull();
+    expect(auth.autenticado()).toBe(true);
+    expect(auth.rutaInicio()).toBe('/cliente');
   });
 
   it('entrega el mensaje del backend cuando las credenciales son inválidas', () => {

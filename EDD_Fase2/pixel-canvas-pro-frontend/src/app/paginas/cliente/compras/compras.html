@@ -1,0 +1,52 @@
+<header class="encabezado-pagina">
+  <div>
+    <h1>Mis compras</h1>
+    <p class="texto-tenue subtitulo">Cada compra guarda la ruta más corta con la que te enviamos la obra.</p>
+  </div>
+</header>
+
+@if (error(); as mensaje) {
+  <p class="alerta alerta-error" role="alert">{{ mensaje }}</p>
+}
+
+@if (elegida(); as compra) {
+  <div class="cuerpo">
+    <nav class="lista" aria-label="Compras">
+      @for (opcion of compras(); track opcion.id) {
+        <a class="opcion" routerLink="/cliente/compras" [queryParams]="{ compra: opcion.id }"
+           [class.elegida]="opcion.id === compra.id" [attr.aria-current]="opcion.id === compra.id ? 'true' : null">
+          <span class="fila"><span class="codigo pixel">{{ opcion.codigoObra }}</span><span class="pixel">{{ opcion.precioTexto }}</span></span>
+          <strong>{{ opcion.nombreObra }}</strong>
+          <span class="tramo">{{ opcion.ruta.origen }} → {{ opcion.ruta.destino }}</span>
+        </a>
+      }
+    </nav>
+
+    <section class="entrega">
+      <div class="tarjeta resumen">
+        @if (obra(); as obra) {
+          <div class="lienzo">
+            <app-miniatura-lienzo [mapa]="mapa()" [alto]="obra.alto" [ancho]="obra.ancho"
+                                  [etiqueta]="'Lienzo de ' + obra.nombre" />
+          </div>
+        }
+        <div class="datos">
+          <span class="codigo pixel">Compra {{ compra.id }} · {{ compra.codigoObra }}</span>
+          <h2>{{ compra.nombreObra }}</h2>
+          <p>de <strong>{{ compra.nombreArtista }}</strong> por <strong class="pixel">{{ compra.precioTexto }}</strong></p>
+          <app-ruta-envio [ruta]="compra.ruta" />
+        </div>
+      </div>
+      <app-visor-svg [solicitud]="solicitud()" titulo="Ruta de entrega"
+                     [nombreArchivo]="'reporte_ruta_compra_' + compra.id" />
+    </section>
+  </div>
+} @else if (compras() === null) {
+  <p class="tarjeta pixel">Cargando tus compras…</p>
+} @else if (!error()) {
+  <section class="tarjeta tarjeta-color fondo-amarillo estado-vacio">
+    <span class="marca-icono grande" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    <p>Todavía no compras ninguna obra.</p>
+    <a class="boton boton-oscuro" routerLink="/cliente/catalogo">◆ Ver el catálogo</a>
+  </section>
+}

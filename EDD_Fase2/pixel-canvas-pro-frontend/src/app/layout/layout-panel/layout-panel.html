@@ -18,14 +18,16 @@
       }
     </nav>
 
-    @if (auth.usuario(); as usuario) {
+    @if (auth.cuenta(); as cuenta) {
       <div class="usuario">
         <div class="usuario-datos">
-          <span class="usuario-nombre">{{ usuario.nombre }}</span>
-          <span class="usuario-rol">{{ usuario.rolTexto }} · ID {{ usuario.id }}</span>
+          <span class="usuario-nombre">{{ cuenta.nombre }}</span>
+          <span class="usuario-rol">
+            {{ cuenta.rolTexto }} · {{ cuenta.rol === 'CLIENTE' ? 'DPI ' + cuenta.dpi : 'ID ' + cuenta.id }}
+          </span>
         </div>
-        @if (usuario.rol === 'ARTISTA') {
-          <app-insignia-semaforo [semaforo]="usuario.semaforo" [aprobadas]="usuario.obrasAprobadas" />
+        @if (cuenta.rol === 'ARTISTA') {
+          <app-insignia-semaforo [semaforo]="cuenta.semaforo" [aprobadas]="cuenta.obrasAprobadas" />
         }
         <button type="button" class="boton boton-primario" (click)="cerrarSesion()">Salir</button>
       </div>

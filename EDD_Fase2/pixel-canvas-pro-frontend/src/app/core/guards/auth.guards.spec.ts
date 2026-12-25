@@ -11,12 +11,12 @@ import {
 } from '@angular/router';
 
 import { CLAVE_SESION } from '../configuracion';
-import { Usuario } from '../modelos';
-import { ADMIN, ARTISTA } from '../pruebas/usuarios-prueba';
-import { adminGuard, artistaGuard, invitadoGuard } from './auth.guards';
+import { CuentaSesion } from '../modelos';
+import { ADMIN, ARTISTA, CLIENTE } from '../pruebas/usuarios-prueba';
+import { adminGuard, artistaGuard, clienteGuard, invitadoGuard } from './auth.guards';
 
 describe('Guards por rol', () => {
-  function evaluar(guard: CanActivateFn, usuario: Usuario | null, url = '/destino') {
+  function evaluar(guard: CanActivateFn, usuario: CuentaSesion | null, url = '/destino') {
     TestBed.resetTestingModule();
     localStorage.clear();
     if (usuario) localStorage.setItem(CLAVE_SESION, JSON.stringify({ token: 'tok', usuario }));
@@ -38,11 +38,14 @@ describe('Guards por rol', () => {
   it('deja pasar a cada rol a su propio panel', () => {
     expect(evaluar(artistaGuard, ARTISTA)).toBe(true);
     expect(evaluar(adminGuard, ADMIN)).toBe(true);
+    expect(evaluar(clienteGuard, CLIENTE)).toBe(true);
   });
 
   it('manda a cada rol a su panel si intenta entrar al del otro', () => {
     expect(evaluar(adminGuard, ARTISTA)).toBe('/artista');
     expect(evaluar(artistaGuard, ADMIN)).toBe('/admin');
+    expect(evaluar(clienteGuard, ARTISTA)).toBe('/artista');
+    expect(evaluar(artistaGuard, CLIENTE)).toBe('/cliente');
   });
 
   it('saca del login a quien ya tiene sesión', () => {

@@ -12,7 +12,13 @@ export interface OpcionMenu {
 export const MENU_ARTISTA: OpcionMenu[] = [
   { ruta: '/artista/galeria', texto: 'Mi galería', icono: '▦', color: 'morado' },
   { ruta: '/artista/nueva-obra', texto: 'Nueva obra', icono: '+', color: 'verde' },
+  { ruta: '/artista/marketplace', texto: 'Marketplace', icono: '◆', color: 'amarillo' },
   { ruta: '/artista/cuenta', texto: 'Mi cuenta', icono: '◉', color: 'azul' },
+];
+
+export const MENU_CLIENTE: OpcionMenu[] = [
+  { ruta: '/cliente/catalogo', texto: 'Catálogo', icono: '◆', color: 'amarillo' },
+  { ruta: '/cliente/compras', texto: 'Mis compras', icono: '▣', color: 'verde' },
 ];
 
 // Los módulos del administrador en las dos fases, más un resumen general.

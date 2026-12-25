@@ -1,6 +1,6 @@
-import { Usuario } from '../modelos';
+import { Cliente, ResumenObra, Usuario } from '../modelos';
 
-// Usuarios de ejemplo que comparten las pruebas unitarias, con la misma forma que manda la API.
+// Cuentas y obras de ejemplo que comparten las pruebas unitarias, con la misma forma que manda la API.
 export const ARTISTA: Usuario = {
   id: 7,
   nombre: 'Ana Pixel',
@@ -23,4 +23,39 @@ export const ADMIN: Usuario = {
   totalObras: null,
   semaforo: 'NO_APLICA',
   semaforoTexto: 'N/A',
+};
+
+export const CLIENTE: Cliente = {
+  dpi: '1234567890101',
+  nombre: 'Alejandra Ruiz',
+  rol: 'CLIENTE',
+  rolTexto: 'Cliente',
+  bloqueado: false,
+};
+
+export const OBRA_ACEPTADA: ResumenObra = {
+  id: 4,
+  codigo: 'ART-004',
+  nombre: 'Corazón',
+  estado: 'ACEPTADO',
+  estadoTexto: 'Aceptado',
+  idArtista: 7,
+  nombreArtista: 'Ana Pixel',
+  pixeles: 2,
+  alto: 8,
+  ancho: 8,
+  situacion: 'SIN_PUBLICAR',
+  situacionTexto: 'Sin publicar',
+  precioCentavos: null,
+  precioTexto: null,
+  departamentoOrigen: null,
+};
+
+export const OBRA_EN_VENTA: ResumenObra = {
+  ...OBRA_ACEPTADA,
+  situacion: 'EN_VENTA',
+  situacionTexto: 'En venta',
+  precioCentavos: 12550,
+  precioTexto: 'Q125.50',
+  departamentoOrigen: 'Guatemala',
 };

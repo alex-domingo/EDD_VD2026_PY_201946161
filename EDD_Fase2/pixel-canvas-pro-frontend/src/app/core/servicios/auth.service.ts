@@ -4,12 +4,27 @@ import { Router } from '@angular/router';
 import { Observable, catchError, firstValueFrom, map, of, tap } from 'rxjs';
 
 import { CLAVE_SESION, URL_API } from '../configuracion';
-import { Credenciales, DatosRegistro, ErrorApi, RespuestaSesion, Usuario } from '../modelos';
+import {
+  Cliente,
+  Credenciales,
+  CredencialesCliente,
+  CuentaSesion,
+  DatosRegistro,
+  ErrorApi,
+  RespuestaSesion,
+  Usuario,
+} from '../modelos';
 
 interface SesionGuardada {
   token: string;
-  usuario: Usuario;
+  usuario: CuentaSesion;
 }
+
+const RUTAS_INICIO: Record<CuentaSesion['rol'], string> = {
+  ADMIN: '/admin',
+  ARTISTA: '/artista',
+  CLIENTE: '/cliente',
+};
 
 // Guardamos quién tiene la sesión y con qué rol. Las pantallas leen las señales; el interceptor
 // lee el token y los guards deciden por rol. La sesión vive en localStorage para soportar recargas.
@@ -19,19 +34,29 @@ export class AuthService {
   private readonly router = inject(Router);
 
   private readonly tokenActual = signal<string | null>(null);
-  private readonly usuarioActual = signal<Usuario | null>(null);
+  private readonly cuentaActual = signal<CuentaSesion | null>(null);
 
   readonly token = this.tokenActual.asReadonly();
-  readonly usuario = this.usuarioActual.asReadonly();
-  readonly autenticado = computed(() => this.tokenActual() !== null && this.usuarioActual() !== null);
-  readonly esAdmin = computed(() => this.usuarioActual()?.rol === 'ADMIN');
-  readonly esArtista = computed(() => this.usuarioActual()?.rol === 'ARTISTA');
+  // La cuenta con sesión, sea de un usuario o de un cliente.
+  readonly cuenta = this.cuentaActual.asReadonly();
+  // El administrador o el artista con sesión; null si entró un cliente.
+  readonly usuario = computed<Usuario | null>(() => {
+    const cuenta = this.cuentaActual();
+    return cuenta === null || cuenta.rol === 'CLIENTE' ? null : cuenta;
+  });
+  // El cliente con sesión; null si entró otro rol.
+  readonly cliente = computed<Cliente | null>(() => {
+    const cuenta = this.cuentaActual();
+    return cuenta?.rol === 'CLIENTE' ? cuenta : null;
+  });
+  readonly autenticado = computed(() => this.tokenActual() !== null && this.cuentaActual() !== null);
+  readonly esAdmin = computed(() => this.cuentaActual()?.rol === 'ADMIN');
+  readonly esArtista = computed(() => this.cuentaActual()?.rol === 'ARTISTA');
 
-  // A dónde mandamos al usuario después del login según su rol.
+  // A dónde mandamos a cada cuenta después del login según su rol.
   readonly rutaInicio = computed(() => {
-    const usuario = this.usuarioActual();
-    if (usuario === null) return '/login';
-    return usuario.rol === 'ADMIN' ? '/admin' : '/artista';
+    const cuenta = this.cuentaActual();
+    return cuenta === null ? '/login' : RUTAS_INICIO[cuenta.rol];
   });
 
   constructor() {
@@ -40,14 +65,21 @@ export class AuthService {
 
   iniciarSesion(credenciales: Credenciales): Observable<Usuario> {
     return this.http
-      .post<RespuestaSesion>(`${URL_API}/auth/login`, credenciales)
+      .post<RespuestaSesion<Usuario>>(`${URL_API}/auth/login`, credenciales)
+      .pipe(map((respuesta) => this.abrirSesion(respuesta)));
+  }
+
+  // Los clientes entran con su DPI, que el backend busca en la Tabla Hash.
+  iniciarSesionCliente(credenciales: CredencialesCliente): Observable<Cliente> {
+    return this.http
+      .post<RespuestaSesion<Cliente>>(`${URL_API}/auth/login-cliente`, credenciales)
       .pipe(map((respuesta) => this.abrirSesion(respuesta)));
   }
 
   // Registro autónomo de artistas: la API ya devuelve el token, así que entramos directo.
   registrarse(datos: DatosRegistro): Observable<Usuario> {
     return this.http
-      .post<RespuestaSesion>(`${URL_API}/auth/registro`, datos)
+      .post<RespuestaSesion<Usuario>>(`${URL_API}/auth/registro`, datos)
       .pipe(map((respuesta) => this.abrirSesion(respuesta)));
   }
 
@@ -67,7 +99,7 @@ export class AuthService {
   // las sesiones en memoria, así que se pierden al reiniciarlo). Lo llama provideAppInitializer.
   restaurarSesion(): Promise<void> {
     if (this.tokenActual() === null) return Promise.resolve();
-    const verificacion = this.http.get<{ usuario: Usuario }>(`${URL_API}/auth/sesion`).pipe(
+    const verificacion = this.http.get<{ usuario: CuentaSesion }>(`${URL_API}/auth/sesion`).pipe(
       tap(({ usuario }) => this.actualizarUsuario(usuario)),
       map(() => undefined),
       catchError((error: unknown) => {
@@ -89,8 +121,8 @@ export class AuthService {
   }
 
   // Refrescamos los datos del usuario (por ejemplo, el semáforo o el nombre tras editar la cuenta).
-  actualizarUsuario(usuario: Usuario): void {
-    this.usuarioActual.set(usuario);
+  actualizarUsuario(usuario: CuentaSesion): void {
+    this.cuentaActual.set(usuario);
     this.guardarSesion();
   }
 
@@ -101,22 +133,22 @@ export class AuthService {
     void this.router.navigate(['/login'], { queryParams: { motivo: 'sesion' } });
   }
 
-  private abrirSesion({ token, usuario }: RespuestaSesion): Usuario {
+  private abrirSesion<T extends CuentaSesion>({ token, usuario }: RespuestaSesion<T>): T {
     this.tokenActual.set(token);
-    this.usuarioActual.set(usuario);
+    this.cuentaActual.set(usuario);
     this.guardarSesion();
     return usuario;
   }
 
   private limpiarSesion(): void {
     this.tokenActual.set(null);
-    this.usuarioActual.set(null);
+    this.cuentaActual.set(null);
     localStorage.removeItem(CLAVE_SESION);
   }
 
   private guardarSesion(): void {
     const token = this.tokenActual();
-    const usuario = this.usuarioActual();
+    const usuario = this.cuentaActual();
     if (token === null || usuario === null) return;
     const sesion: SesionGuardada = { token, usuario };
     localStorage.setItem(CLAVE_SESION, JSON.stringify(sesion));
@@ -129,7 +161,7 @@ export class AuthService {
       const sesion = JSON.parse(texto) as Partial<SesionGuardada>;
       if (typeof sesion.token === 'string' && sesion.usuario) {
         this.tokenActual.set(sesion.token);
-        this.usuarioActual.set(sesion.usuario);
+        this.cuentaActual.set(sesion.usuario);
         return;
       }
     } catch {

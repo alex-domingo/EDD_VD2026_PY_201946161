@@ -1,0 +1,67 @@
+@if (error(); as mensaje) {
+  <header class="encabezado-pagina"><h1>Detalle de la obra</h1></header>
+  <section class="tarjeta tarjeta-color fondo-rojo estado-vacio">
+    <p>{{ mensaje }}</p>
+    <a class="boton" routerLink="/cliente/catalogo" queryParamsHandling="preserve">← Volver al catálogo</a>
+  </section>
+} @else if (obra(); as obra) {
+  <header class="encabezado-pagina">
+    <div>
+      <a class="volver pixel" routerLink="/cliente/catalogo" queryParamsHandling="preserve">← Catálogo</a>
+      <h1>{{ obra.nombre }}</h1>
+    </div>
+    <span class="precio pixel">{{ obra.precioTexto }}</span>
+  </header>
+
+  <div class="detalle">
+    <section class="tarjeta">
+      <div class="lienzo">
+        <app-miniatura-lienzo [mapa]="mapa()" [alto]="obra.alto" [ancho]="obra.ancho"
+                              [etiqueta]="'Lienzo de ' + obra.nombre" />
+      </div>
+      <dl class="datos">
+        <div><dt class="pixel">Código</dt><dd>{{ obra.codigo }}</dd></div>
+        <div><dt class="pixel">Artista</dt><dd>{{ obra.nombreArtista }}</dd></div>
+        <div><dt class="pixel">Sale de</dt><dd>{{ obra.departamentoOrigen }}</dd></div>
+        <div><dt class="pixel">Lienzo</dt><dd>{{ obra.alto }}×{{ obra.ancho }}</dd></div>
+      </dl>
+    </section>
+
+    <section class="tarjeta compra">
+      @if (obra.situacion === 'EN_VENTA') {
+        <h2>Envío y compra</h2>
+        <app-selector-departamento etiqueta="¿A qué departamento la enviamos?" [valor]="destino()"
+                                   (valorChange)="elegirDestino($event)" [deshabilitado]="comprando()" />
+
+        <div class="resultado" aria-live="polite">
+          @if (calculando()) {
+            <p class="texto-tenue">Calculando la ruta más corta…</p>
+          } @else if (envio(); as ruta) {
+            <app-ruta-envio [ruta]="ruta" />
+          } @else if (sinCobertura(); as mensaje) {
+            <div class="alerta alerta-error sin-cobertura" role="alert">
+              <strong class="pixel">⚠ Fuera de cobertura</strong>
+              <p>{{ mensaje }}.</p>
+              <a class="boton boton-chico" routerLink="/cliente/catalogo" queryParamsHandling="preserve">Buscar otra obra</a>
+            </div>
+          } @else if (errorEnvio(); as mensaje) {
+            <p class="alerta alerta-error" role="alert">{{ mensaje }}</p>
+          } @else {
+            <p class="texto-tenue">Elige el destino para ver la ruta de envío antes de comprar.</p>
+          }
+        </div>
+
+        <button type="button" class="boton boton-primario boton-bloque" (click)="comprar()"
+                [disabled]="envio() === null || comprando()">
+          {{ comprando() ? 'Comprando…' : '◆ Comprar por ' + obra.precioTexto }}
+        </button>
+      } @else {
+        <h2>Esta obra ya es tuya</h2>
+        <p>La compraste por {{ obra.precioTexto }}. La ruta de su envío está en tus compras.</p>
+        <a class="boton boton-primario" routerLink="/cliente/compras">▣ Mis compras</a>
+      }
+    </section>
+  </div>
+} @else {
+  <p class="tarjeta pixel">Cargando la obra…</p>
+}

@@ -20,6 +20,10 @@
               [attr.aria-selected]="modo() === 'login'" (click)="cambiarModo('login')">
         Iniciar sesión
       </button>
+      <button type="button" role="tab" [class.activa]="modo() === 'cliente'"
+              [attr.aria-selected]="modo() === 'cliente'" (click)="cambiarModo('cliente')">
+        Soy cliente
+      </button>
       <button type="button" role="tab" [class.activa]="modo() === 'registro'"
               [attr.aria-selected]="modo() === 'registro'" (click)="cambiarModo('registro')">
         Registrarme
@@ -53,6 +57,28 @@
           <button type="submit" class="boton boton-primario boton-bloque" [disabled]="enviando()">
             {{ enviando() ? 'Entrando…' : '▶ Iniciar sesión' }}
           </button>
+        </form>
+      } @else if (modo() === 'cliente') {
+        <form [formGroup]="formCliente" (ngSubmit)="iniciarSesionCliente()" novalidate>
+          <label class="campo">
+            <span>DPI</span>
+            <input type="text" formControlName="dpi" inputmode="numeric" autocomplete="username"
+                   placeholder="1234 56789 0101" />
+            @if (formCliente.controls.dpi.touched && formCliente.controls.dpi.invalid) {
+              <small class="campo-error">El DPI tiene 13 dígitos.</small>
+            }
+          </label>
+          <label class="campo">
+            <span>Contraseña</span>
+            <input type="password" formControlName="contrasena" autocomplete="current-password" />
+            @if (formCliente.controls.contrasena.touched && formCliente.controls.contrasena.invalid) {
+              <small class="campo-error">Escribe tu contraseña.</small>
+            }
+          </label>
+          <button type="submit" class="boton boton-primario boton-bloque" [disabled]="enviando()">
+            {{ enviando() ? 'Entrando…' : '▶ Entrar a comprar' }}
+          </button>
+          <p class="texto-tenue nota">Las cuentas de cliente las crea el administrador.</p>
         </form>
       } @else {
         <form [formGroup]="formRegistro" (ngSubmit)="registrarse()" novalidate>

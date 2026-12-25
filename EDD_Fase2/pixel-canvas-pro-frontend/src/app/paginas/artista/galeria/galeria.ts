@@ -14,6 +14,7 @@ import { VisorSvg } from '../../../compartido/visor-svg/visor-svg';
 import { EstadoObra, ResumenObra, SolicitudReporte, mensajeDeError } from '../../../core/modelos';
 import { AuthService } from '../../../core/servicios/auth.service';
 import { ObrasService } from '../../../core/servicios/obras.service';
+import { VentanaPublicar } from './ventana-publicar';
 
 type Filtro = EstadoObra | 'TODAS';
 type Orden = 'recientes' | 'antiguas' | 'nombre';
@@ -27,11 +28,12 @@ const FILTROS: { valor: Filtro; texto: string; color: string }[] = [
 ];
 
 // Galería del artista (4.5.2): su cartera de la Lista de Listas en tarjetas, con el estado de cada
-// obra, una miniatura del lienzo y las acciones que permite su estado. "Generar Gráfico" pide al
+// obra, una miniatura del lienzo y las acciones que permite su estado. Una obra aceptada se puede
+// publicar en el Marketplace, y desde entonces mostramos si está en venta, vendida o retirada. "Generar Gráfico" pide al
 // backend el reporte Graphviz de la Matriz Dispersa de esa obra.
 @Component({
   selector: 'app-galeria',
-  imports: [RouterLink, FormsModule, InsigniaEstado, InsigniaSemaforo, MiniaturaLienzo, VisorSvg],
+  imports: [RouterLink, FormsModule, InsigniaEstado, InsigniaSemaforo, MiniaturaLienzo, VentanaPublicar, VisorSvg],
   templateUrl: './galeria.html',
   styleUrl: './galeria.css',
 })
@@ -51,6 +53,9 @@ export class Galeria {
   protected readonly filtro = signal<Filtro>('TODAS');
   protected readonly busqueda = signal('');
   protected readonly orden = signal<Orden>('recientes');
+
+  // Obra que estamos por publicar; null con la ventana cerrada.
+  protected readonly obraPublicar = signal<ResumenObra | null>(null);
 
   // Obra cuyo gráfico mostramos en la ventana; null con la ventana cerrada.
   protected readonly obraGrafico = signal<ResumenObra | null>(null);
@@ -124,6 +129,12 @@ export class Galeria {
 
   protected cerrarGrafico(): void {
     this.obraGrafico.set(null);
+  }
+
+  protected publicada(obra: ResumenObra): void {
+    this.obraPublicar.set(null);
+    this.reemplazar(obra);
+    this.notificaciones.exito(`${obra.codigo} está en venta por ${obra.precioTexto}`);
   }
 
   protected exportar(obra: ResumenObra): void {

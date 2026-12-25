@@ -1,7 +1,7 @@
 import { inject } from '@angular/core';
 import { Routes } from '@angular/router';
 
-import { adminGuard, artistaGuard, invitadoGuard } from './core/guards/auth.guards';
+import { adminGuard, artistaGuard, clienteGuard, invitadoGuard } from './core/guards/auth.guards';
 import { cambiosGuard } from './core/guards/cambios.guard';
 import { AuthService } from './core/servicios/auth.service';
 import { LayoutPanel } from './layout/layout-panel/layout-panel';
@@ -18,7 +18,7 @@ export const routes: Routes = [
     loadComponent: () => import('./paginas/login/login').then((m) => m.Login),
   },
 
-  // Panel del artista (4.5.2): galería, nueva obra, editor de lienzo y cuenta.
+  // Panel del artista (4.5.2): galería, nueva obra, editor de lienzo, Marketplace y cuenta.
   {
     path: 'artista',
     component: LayoutPanel,
@@ -43,9 +43,39 @@ export const routes: Routes = [
         canDeactivate: [cambiosGuard],
       },
       {
+        path: 'marketplace',
+        title: 'Marketplace · PixelCanvas Pro',
+        loadComponent: () => import('./paginas/marketplace/catalogo/catalogo').then((m) => m.Catalogo),
+      },
+      {
         path: 'cuenta',
         title: 'Mi cuenta · PixelCanvas Pro',
         loadComponent: () => import('./paginas/artista/cuenta/cuenta').then((m) => m.Cuenta),
+      },
+    ],
+  },
+
+  // Panel del cliente: catálogo por precio, detalle con la compra y sus compras con la ruta de envío.
+  {
+    path: 'cliente',
+    component: LayoutPanel,
+    canActivate: [clienteGuard],
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'catalogo' },
+      {
+        path: 'catalogo',
+        title: 'Catálogo · PixelCanvas Pro',
+        loadComponent: () => import('./paginas/marketplace/catalogo/catalogo').then((m) => m.Catalogo),
+      },
+      {
+        path: 'obras/:id',
+        title: 'Detalle de la obra · PixelCanvas Pro',
+        loadComponent: () => import('./paginas/cliente/detalle-obra/detalle-obra').then((m) => m.DetalleObra),
+      },
+      {
+        path: 'compras',
+        title: 'Mis compras · PixelCanvas Pro',
+        loadComponent: () => import('./paginas/cliente/compras/compras').then((m) => m.Compras),
       },
     ],
   },

@@ -5,6 +5,7 @@ import { Observable, map } from 'rxjs';
 import { URL_API } from '../configuracion';
 import {
   DatosNuevaObra,
+  DatosPublicacion,
   Decision,
   EstadoObra,
   Lienzo,
@@ -56,6 +57,11 @@ export class ObrasService {
 
   enviarARevision(id: number): Observable<Obra> {
     return this.http.post<Obra>(`${this.base}/${id}/enviar`, {});
+  }
+
+  // Ponemos en venta una obra aceptada. Solo se puede una vez por obra.
+  publicar(id: number, datos: DatosPublicacion): Observable<Obra> {
+    return this.http.post<Obra>(`${this.base}/${id}/publicar`, datos);
   }
 
   eliminar(id: number): Observable<ResultadoEliminarObra> {

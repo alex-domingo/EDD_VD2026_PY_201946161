@@ -3,13 +3,17 @@ import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angula
 import { ActivatedRoute, Router } from '@angular/router';
 import { Observable } from 'rxjs';
 
-import { Usuario, mensajeDeError } from '../../core/modelos';
+import { CuentaSesion, mensajeDeError } from '../../core/modelos';
 import { AuthService } from '../../core/servicios/auth.service';
 
-type Modo = 'login' | 'registro';
+type Modo = 'login' | 'cliente' | 'registro';
 
-// Pantalla de entrada (4.5.1): alterna entre iniciar sesión y registrar un artista nuevo.
-// Los mensajes de error vienen tal cual del backend (credenciales inválidas, correo repetido...).
+// 13 dígitos; dejamos escribirlos con espacios, como en el documento: 1234 56789 0101.
+const PATRON_DPI = /^\s*(\d\s*){13}$/;
+
+// Pantalla de entrada (4.5.1): alterna entre iniciar sesión con correo, entrar como cliente con el DPI
+// y registrar un artista nuevo. Los mensajes de error vienen tal cual del backend (credenciales
+// inválidas, cuenta bloqueada, correo repetido...).
 @Component({
   selector: 'app-login',
   imports: [ReactiveFormsModule],
@@ -36,6 +40,11 @@ export class Login {
     contrasena: ['', Validators.required],
   });
 
+  protected readonly formCliente = this.fb.group({
+    dpi: ['', [Validators.required, Validators.pattern(PATRON_DPI)]],
+    contrasena: ['', Validators.required],
+  });
+
   protected readonly formRegistro = this.fb.group({
     nombre: ['', Validators.required],
     correo: ['', [Validators.required, Validators.email]],
@@ -56,6 +65,14 @@ export class Login {
     this.enviar(this.auth.iniciarSesion(this.formLogin.getRawValue()));
   }
 
+  protected iniciarSesionCliente(): void {
+    if (this.formCliente.invalid) {
+      this.formCliente.markAllAsTouched();
+      return;
+    }
+    this.enviar(this.auth.iniciarSesionCliente(this.formCliente.getRawValue()));
+  }
+
   protected registrarse(): void {
     if (this.formRegistro.invalid) {
       this.formRegistro.markAllAsTouched();
@@ -69,17 +86,17 @@ export class Login {
     this.enviar(this.auth.registrarse({ nombre, correo, contrasena }));
   }
 
-  // Si el usuario venía de una ruta protegida (?volver=...), lo regresamos ahí cuando le corresponde.
-  private enviar(peticion: Observable<Usuario>): void {
+  // Si la cuenta venía de una ruta protegida (?volver=...), lo regresamos ahí cuando le corresponde.
+  private enviar(peticion: Observable<CuentaSesion>): void {
     this.enviando.set(true);
     this.error.set(null);
     this.aviso.set(null);
     peticion.subscribe({
-      next: (usuario) => {
+      next: () => {
         this.enviando.set(false);
         const volver = this.ruta.snapshot.queryParamMap.get('volver');
-        const prefijo = usuario.rol === 'ADMIN' ? '/admin' : '/artista';
-        void this.router.navigateByUrl(volver?.startsWith(prefijo) ? volver : this.auth.rutaInicio());
+        const inicio = this.auth.rutaInicio();
+        void this.router.navigateByUrl(volver?.startsWith(inicio) ? volver : inicio);
       },
       error: (error: unknown) => {
         this.enviando.set(false);

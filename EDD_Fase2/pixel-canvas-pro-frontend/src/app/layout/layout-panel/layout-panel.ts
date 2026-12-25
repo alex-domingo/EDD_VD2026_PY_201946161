@@ -3,9 +3,16 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
 import { InsigniaSemaforo } from '../../compartido/insignias/insignia-semaforo';
 import { Notificaciones } from '../../compartido/notificaciones/notificaciones';
+import { CuentaSesion } from '../../core/modelos';
 import { AuthService } from '../../core/servicios/auth.service';
 import { ReportesService } from '../../core/servicios/reportes.service';
-import { MENU_ADMIN, MENU_ARTISTA } from '../menus';
+import { MENU_ADMIN, MENU_ARTISTA, MENU_CLIENTE, OpcionMenu } from '../menus';
+
+const PANELES: Record<CuentaSesion['rol'], { menu: OpcionMenu[]; titulo: string }> = {
+  ADMIN: { menu: MENU_ADMIN, titulo: 'Panel de supervisión' },
+  ARTISTA: { menu: MENU_ARTISTA, titulo: 'Galería del artista' },
+  CLIENTE: { menu: MENU_CLIENTE, titulo: 'Tienda del cliente' },
+};
 
 // Diseño común de los paneles: barra superior con el usuario, menú lateral según el rol
 // y el contenido de cada pantalla en el <router-outlet>.
@@ -19,10 +26,13 @@ export class LayoutPanel {
   protected readonly auth = inject(AuthService);
   private readonly reportes = inject(ReportesService);
 
-  protected readonly menu = computed(() => (this.auth.esAdmin() ? MENU_ADMIN : MENU_ARTISTA));
-  protected readonly tituloPanel = computed(() =>
-    this.auth.esAdmin() ? 'Panel de supervisión' : 'Galería del artista',
-  );
+  // Al cerrar sesión la cuenta queda en null un instante, antes de llegar al login.
+  private readonly panel = computed(() => {
+    const cuenta = this.auth.cuenta();
+    return cuenta === null ? null : PANELES[cuenta.rol];
+  });
+  protected readonly menu = computed(() => this.panel()?.menu ?? []);
+  protected readonly tituloPanel = computed(() => this.panel()?.titulo ?? '');
   protected readonly menuAbierto = signal(false);
   // null mientras preguntamos; luego true o false según responda /api/salud.
   protected readonly apiConectada = signal<boolean | null>(null);

@@ -4,8 +4,11 @@ import { Usuario } from './usuario';
 // Reportes Graphviz que genera el backend.
 export type TipoReporte = 'bst' | 'avl' | 'lista' | 'arbol-b' | 'tabla-hash' | 'red-vial';
 
-// Un reporte de estructura global o el lienzo de una obra.
-export type SolicitudReporte = { tipo: TipoReporte } | { tipo: 'matriz'; idObra: number };
+// Un reporte de estructura global, el lienzo de una obra o la red vial con la ruta de una compra.
+export type SolicitudReporte =
+  | { tipo: TipoReporte }
+  | { tipo: 'matriz'; idObra: number }
+  | { tipo: 'compra'; idCompra: number };
 
 // Con ?formato=json la API devuelve además dónde quedaron el .dot y el .svg.
 export interface ReporteJson {

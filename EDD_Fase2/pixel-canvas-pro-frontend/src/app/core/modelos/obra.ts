@@ -42,6 +42,12 @@ export interface DatosNuevaObra {
   columnas?: number;
 }
 
+// POST /api/obras/{id}/publicar. Mandamos el precio en quetzales como texto para no perder decimales.
+export interface DatosPublicacion {
+  precio: string;
+  departamento: string;
+}
+
 export interface ResultadoEliminarObra {
   mensaje: string;
   id: number;

@@ -1,0 +1,3 @@
+/* Lo que el catálogo agrega a los estilos del Marketplace del administrador. */
+.vista { display: block; }
+a.vista:hover { background: #fff8d6; }
